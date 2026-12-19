@@ -445,3 +445,12 @@ Seluruh respons API menggunakan struktur JSON yang konsisten:
     }
   }
   ```
+
+---
+
+## Pengembang
+
+- **Nama**: Alif Salsabil Salam
+- **GitHub**: [@AlepBe](https://github.com/AlepBe)
+- **Repositori**: [https://github.com/AlepBe/WebDev-ToDoList](https://github.com/AlepBe/WebDev-ToDoList)
+
