@@ -12,7 +12,6 @@ function resolveDbPath(rawPath: string): string {
   if (path.isAbsolute(rawPath)) {
     return rawPath;
   }
-  // Resolve relative to the server/ package directory
   return path.resolve(__dirname, '../..', rawPath);
 }
 
@@ -22,14 +21,35 @@ function applySchema(db: Database.Database): void {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL CHECK(length(trim(title)) > 0 AND length(title) <= 200),
       description TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT 'General',
       priority TEXT NOT NULL DEFAULT 'Medium' CHECK(priority IN ('Low', 'Medium', 'High')),
+      status TEXT NOT NULL DEFAULT 'todo' CHECK(status IN ('todo', 'in_progress', 'on_review', 'completed')),
       due_date TEXT NULL,
       completed INTEGER NOT NULL DEFAULT 0 CHECK(completed IN (0, 1)),
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+  `);
 
+  // Idempotent migration for pre-existing SQLite databases
+  const columns = db.prepare('PRAGMA table_info(tasks)').all() as Array<{
+    name: string;
+  }>;
+  const colNames = new Set(columns.map((c) => c.name));
+
+  if (!colNames.has('category')) {
+    db.exec(`ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'General'`);
+  }
+
+  if (!colNames.has('status')) {
+    db.exec(`ALTER TABLE tasks ADD COLUMN status TEXT NOT NULL DEFAULT 'todo'`);
+    db.exec(`UPDATE tasks SET status = 'completed' WHERE completed = 1`);
+  }
+
+  db.exec(`
     CREATE INDEX IF NOT EXISTS idx_tasks_completed ON tasks(completed);
+    CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
+    CREATE INDEX IF NOT EXISTS idx_tasks_category ON tasks(category);
     CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);
     CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);
     CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks(created_at);

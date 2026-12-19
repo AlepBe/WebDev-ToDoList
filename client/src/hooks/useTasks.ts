@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { taskApi } from '../services/taskApi';
 import {
   CreateTaskPayload,
+  TASK_STATUS_META,
   Task,
+  TaskStatus,
   ToastType,
   UpdateTaskPayload,
 } from '../types/task';
@@ -82,8 +84,33 @@ export function useTasks({ onNotify }: UseTasksOptions = {}) {
         );
         onNotify?.(
           'success',
-          updated.completed ? 'Task completed' : 'Task reactivated',
-          `“${updated.title}” marked as ${updated.completed ? 'completed' : 'active'}.`
+          updated.completed ? 'Task completed' : 'Task reopened',
+          `“${updated.title}” moved to ${updated.completed ? 'Completed' : 'To Do'}.`
+        );
+        return updated;
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Failed to update task status';
+        onNotify?.('error', 'Status update failed', message);
+        throw err;
+      }
+    },
+    [onNotify]
+  );
+
+  const changeTaskStatus = useCallback(
+    async (task: Task, nextStatus: TaskStatus): Promise<Task> => {
+      try {
+        const updated = await taskApi.updateTask(task.id, {
+          status: nextStatus,
+        });
+        setTasks((prev) =>
+          prev.map((item) => (item.id === task.id ? updated : item))
+        );
+        onNotify?.(
+          'success',
+          'Status updated',
+          `“${updated.title}” moved to ${TASK_STATUS_META[nextStatus].label}.`
         );
         return updated;
       } catch (err) {
@@ -138,6 +165,7 @@ export function useTasks({ onNotify }: UseTasksOptions = {}) {
     addTask,
     editTask,
     toggleTaskCompletion,
+    changeTaskStatus,
     removeTask,
     clearCompleted,
   };

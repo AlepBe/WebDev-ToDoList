@@ -5,16 +5,28 @@ import {
   TaskQueryFilters,
   TaskRow,
   TaskStats,
+  TaskStatus,
 } from '../types/task.types';
 
 function mapRowToTask(row: TaskRow): Task {
+  const completed = row.completed === 1;
+  const status: TaskStatus =
+    row.status &&
+    ['todo', 'in_progress', 'on_review', 'completed'].includes(row.status)
+      ? row.status
+      : completed
+        ? 'completed'
+        : 'todo';
+
   return {
     id: row.id,
     title: row.title,
     description: row.description,
+    category: row.category || 'General',
     priority: row.priority,
+    status,
     dueDate: row.due_date,
-    completed: row.completed === 1,
+    completed,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -30,6 +42,13 @@ export class TaskRepository {
       conditions.push('completed = 0');
     } else if (filters.status === 'completed') {
       conditions.push('completed = 1');
+    } else if (
+      filters.status === 'todo' ||
+      filters.status === 'in_progress' ||
+      filters.status === 'on_review'
+    ) {
+      conditions.push('status = @status');
+      params.status = filters.status;
     }
 
     if (filters.priority) {
@@ -37,9 +56,14 @@ export class TaskRepository {
       params.priority = filters.priority;
     }
 
+    if (filters.category && filters.category.trim() !== '') {
+      conditions.push('LOWER(category) = LOWER(@category)');
+      params.category = filters.category.trim();
+    }
+
     if (filters.search && filters.search.trim() !== '') {
       conditions.push(
-        '(LOWER(title) LIKE @search OR LOWER(description) LIKE @search)'
+        '(LOWER(title) LIKE @search OR LOWER(description) LIKE @search OR LOWER(category) LIKE @search)'
       );
       params.search = `%${filters.search.trim().toLowerCase()}%`;
     }
@@ -56,7 +80,7 @@ export class TaskRepository {
     }
 
     const stmt = db.prepare(`
-      SELECT id, title, description, priority, due_date, completed, created_at, updated_at
+      SELECT id, title, description, category, priority, status, due_date, completed, created_at, updated_at
       FROM tasks
       ${whereClause}
       ${orderClause}
@@ -92,7 +116,7 @@ export class TaskRepository {
     const row = db
       .prepare(
         `
-        SELECT id, title, description, priority, due_date, completed, created_at, updated_at
+        SELECT id, title, description, category, priority, status, due_date, completed, created_at, updated_at
         FROM tasks
         WHERE id = ?
       `
@@ -106,17 +130,30 @@ export class TaskRepository {
     const db = getDatabase();
     const now = new Date().toISOString();
 
+    let resolvedStatus: TaskStatus = 'todo';
+    let resolvedCompleted = false;
+
+    if (input.status !== undefined) {
+      resolvedStatus = input.status;
+      resolvedCompleted = input.status === 'completed';
+    } else if (input.completed === true) {
+      resolvedStatus = 'completed';
+      resolvedCompleted = true;
+    }
+
     const stmt = db.prepare(`
-      INSERT INTO tasks (title, description, priority, due_date, completed, created_at, updated_at)
-      VALUES (@title, @description, @priority, @dueDate, @completed, @createdAt, @updatedAt)
+      INSERT INTO tasks (title, description, category, priority, status, due_date, completed, created_at, updated_at)
+      VALUES (@title, @description, @category, @priority, @status, @dueDate, @completed, @createdAt, @updatedAt)
     `);
 
     const result = stmt.run({
       title: input.title,
       description: input.description ?? '',
+      category: input.category ?? 'General',
       priority: input.priority ?? 'Medium',
+      status: resolvedStatus,
       dueDate: input.dueDate ?? null,
-      completed: input.completed ? 1 : 0,
+      completed: resolvedCompleted ? 1 : 0,
       createdAt: now,
       updatedAt: now,
     });
@@ -140,12 +177,27 @@ export class TaskRepository {
     const nextTitle = input.title !== undefined ? input.title : existing.title;
     const nextDescription =
       input.description !== undefined ? input.description : existing.description;
+    const nextCategory =
+      input.category !== undefined ? input.category : existing.category;
     const nextPriority =
       input.priority !== undefined ? input.priority : existing.priority;
     const nextDueDate =
       input.dueDate !== undefined ? input.dueDate : existing.dueDate;
-    const nextCompleted =
-      input.completed !== undefined ? input.completed : existing.completed;
+
+    let nextStatus: TaskStatus = existing.status;
+    let nextCompleted: boolean = existing.completed;
+
+    if (input.status !== undefined) {
+      nextStatus = input.status;
+      nextCompleted = input.status === 'completed';
+    } else if (input.completed !== undefined) {
+      nextCompleted = input.completed;
+      if (input.completed) {
+        nextStatus = 'completed';
+      } else if (existing.status === 'completed') {
+        nextStatus = 'todo';
+      }
+    }
 
     db.prepare(
       `
@@ -153,7 +205,9 @@ export class TaskRepository {
       SET
         title = @title,
         description = @description,
+        category = @category,
         priority = @priority,
+        status = @status,
         due_date = @dueDate,
         completed = @completed,
         updated_at = @updatedAt
@@ -163,7 +217,9 @@ export class TaskRepository {
       id,
       title: nextTitle,
       description: nextDescription,
+      category: nextCategory,
       priority: nextPriority,
+      status: nextStatus,
       dueDate: nextDueDate,
       completed: nextCompleted ? 1 : 0,
       updatedAt: now,

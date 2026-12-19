@@ -1,41 +1,63 @@
 import {
   AlertTriangle,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Plus,
   RefreshCw,
   SearchX,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { Task, TaskPriority, WorkspaceDisplayMode } from '../../types/task';
+import {
+  resolveTaskStatus,
+  TASK_STATUS_META,
+  Task,
+  TaskStatus,
+  WorkspaceDisplayMode,
+} from '../../types/task';
 import { TaskBoardView } from './TaskBoardView';
 import { TaskItem } from './TaskItem';
+import { TaskTimelineView } from './TaskTimelineView';
 
 interface TaskListProps {
   tasks: Task[];
   totalCount: number;
-  displayMode?: WorkspaceDisplayMode;
+  displayMode: WorkspaceDisplayMode;
+  collapsedGroups: Record<TaskStatus, boolean>;
+  onToggleGroup: (status: TaskStatus) => void;
   isLoading: boolean;
   error: string | null;
   onRetry: () => void;
   onOpenAddModal: () => void;
-  onOpenAddWithPriority?: (priority: TaskPriority) => void;
+  onOpenAddWithStatus: (status: TaskStatus) => void;
   onResetFilters: () => void;
   onToggleComplete: (task: Task) => void;
+  onChangeStatus: (task: Task, nextStatus: TaskStatus) => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
 }
 
+const GROUP_ORDER: TaskStatus[] = [
+  'todo',
+  'in_progress',
+  'on_review',
+  'completed',
+];
+
 export function TaskList({
   tasks,
   totalCount,
-  displayMode = 'ledger',
+  displayMode,
+  collapsedGroups,
+  onToggleGroup,
   isLoading,
   error,
   onRetry,
   onOpenAddModal,
-  onOpenAddWithPriority,
+  onOpenAddWithStatus,
   onResetFilters,
   onToggleComplete,
+  onChangeStatus,
   onEdit,
   onDelete,
 }: TaskListProps) {
@@ -45,23 +67,25 @@ export function TaskList({
       <div
         role="status"
         aria-label="Loading tasks"
-        className="divide-y divide-slate-100"
+        className="space-y-4"
       >
         <p className="sr-only">Loading tasks…</p>
-        {[1, 2, 3].map((placeholder) => (
-          <div key={placeholder} className="animate-pulse px-5 py-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 h-[18px] w-[18px] rounded-[5px] bg-slate-200" />
-              <div className="flex-1 space-y-2">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="h-4 w-1/3 rounded bg-slate-200" />
-                  <div className="flex gap-2">
-                    <div className="h-5 w-16 rounded bg-slate-100" />
-                    <div className="h-5 w-20 rounded bg-slate-100" />
-                  </div>
-                </div>
-                <div className="h-3 w-1/2 rounded bg-slate-100" />
-              </div>
+        {[1, 2].map((group) => (
+          <div
+            key={group}
+            className="tf-glass-card animate-pulse rounded-[24px] border border-white/80 p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <div className="h-8 w-32 rounded-full bg-white/90" />
+              <div className="h-8 w-8 rounded-full bg-white/90" />
+            </div>
+            <div className="space-y-3">
+              {[1, 2].map((row) => (
+                <div
+                  key={row}
+                  className="h-12 w-full rounded-xl bg-white/60"
+                />
+              ))}
             </div>
           </div>
         ))}
@@ -72,56 +96,52 @@ export function TaskList({
   // 2. API Error State
   if (error) {
     return (
-      <div role="alert" className="bg-structural-grid px-6 py-14 text-center">
-        <div className="mx-auto max-w-md rounded-xl border border-rose-200 bg-white p-6 shadow-2xs">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600">
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="mt-3.5 text-base font-semibold text-balance text-slate-900">
-            Unable to load tasks
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-pretty text-slate-600">
-            {error}
-          </p>
-          <div className="mt-5 flex justify-center">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={onRetry}
-              leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
-            >
-              Try Again
-            </Button>
-          </div>
+      <div
+        role="alert"
+        className="tf-glass-card rounded-[26px] border border-white/80 px-6 py-14 text-center shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]"
+      >
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tf-peach-light text-tf-coral">
+          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="mt-4 text-lg font-semibold text-black">
+          Unable to load tasks
+        </h2>
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-neutral-600">
+          {error}
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="primary"
+            onClick={onRetry}
+            leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+          >
+            Try Again
+          </Button>
         </div>
       </div>
     );
   }
 
-  // 3. Empty Task List State (Zero tasks in database)
+  // 3. Empty Task List State (Zero tasks in SQLite database)
   if (totalCount === 0) {
     return (
-      <div className="bg-structural-grid px-6 py-14 text-center">
-        <div className="mx-auto max-w-md rounded-xl border border-slate-200/90 bg-white p-7 shadow-2xs">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-600">
-            <ClipboardList className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="mt-3.5 text-base font-semibold text-balance text-slate-900">
-            No tasks yet
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-pretty text-slate-500">
-            Your SQLite task table is empty. Add your first deliverable with a
-            priority level and optional target date.
-          </p>
-          <div className="mt-5 flex justify-center">
-            <Button
-              variant="primary"
-              onClick={onOpenAddModal}
-              leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-            >
-              Create First Task
-            </Button>
-          </div>
+      <div className="tf-glass-card rounded-[26px] border border-white/80 px-6 py-16 text-center shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tf-peach-light text-tf-coral">
+          <ClipboardList className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="mt-4 text-lg font-semibold text-black">No tasks yet</h2>
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-neutral-600">
+          Start organizing your project by creating your first task with a
+          category, deadline, and priority.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="coral"
+            onClick={onOpenAddModal}
+            leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+          >
+            Create First Task
+          </Button>
         </div>
       </div>
     );
@@ -130,101 +150,151 @@ export function TaskList({
   // 4. No Search / Filter Results State
   if (tasks.length === 0) {
     return (
-      <div className="bg-structural-grid px-6 py-14 text-center">
-        <div className="mx-auto max-w-md rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xs">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500">
-            <SearchX className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="mt-3.5 text-base font-semibold text-balance text-slate-900">
-            No matching tasks found
-          </h2>
-          <p className="mt-1 text-xs leading-relaxed text-pretty text-slate-500">
-            Zero tasks matched the active search query or filter parameters.
-          </p>
-          <div className="mt-5 flex justify-center">
-            <Button variant="secondary" size="sm" onClick={onResetFilters}>
-              Clear Search & Filters
-            </Button>
-          </div>
+      <div className="tf-glass-card rounded-[26px] border border-white/80 px-6 py-14 text-center shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tf-lavender-light text-tf-lavender-deep">
+          <SearchX className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="mt-4 text-lg font-semibold text-black">
+          No matching tasks found
+        </h2>
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-neutral-600">
+          No tasks match your current search or filter criteria. Clear filters
+          to view all project tasks.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button variant="secondary" onClick={onResetFilters}>
+            Clear Search & Filters
+          </Button>
         </div>
       </div>
     );
   }
 
-  // 5A. Structural 3-Column Board View
+  // 5A. Board View
   if (displayMode === 'board') {
     return (
-      <div>
-        <div className="flex items-center justify-between border-b border-slate-200/90 bg-white px-4 py-2 text-xs text-slate-500 sm:px-5">
-          <span>
-            Showing{' '}
-            <span className="font-mono-data font-semibold text-slate-800">
-              {tasks.length}
-            </span>{' '}
-            of{' '}
-            <span className="font-mono-data font-semibold text-slate-800">
-              {totalCount}
-            </span>{' '}
-            {totalCount === 1 ? 'task' : 'tasks'} grouped by priority
-          </span>
-        </div>
-
-        <TaskBoardView
-          tasks={tasks}
-          onToggleComplete={onToggleComplete}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onOpenAddWithPriority={
-            onOpenAddWithPriority ?? (() => onOpenAddModal())
-          }
-        />
-      </div>
+      <TaskBoardView
+        tasks={tasks}
+        onToggleComplete={onToggleComplete}
+        onChangeStatus={onChangeStatus}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onOpenAddWithStatus={onOpenAddWithStatus}
+      />
     );
   }
 
-  // 5B. Structural 5-Column Ledger View
+  // 5B. Timeline View
+  if (displayMode === 'timeline') {
+    return (
+      <TaskTimelineView
+        tasks={tasks}
+        onToggleComplete={onToggleComplete}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+    );
+  }
+
+  // 5C. Grouped Collapsible List View (Primary Reference Layout)
   return (
-    <div aria-label="Task list">
-      {/* Desktop Architectural Column Rail Header */}
-      <div className="hidden border-b border-slate-200/90 bg-slate-50/90 px-5 py-2.5 text-xs font-semibold text-slate-500 md:grid md:grid-cols-[minmax(0,1fr)_110px_172px_112px_76px] md:items-center md:gap-4">
-        <div className="flex items-center justify-between pr-2">
-          <span>Task</span>
-          <span className="font-mono-data text-[11px] font-normal text-slate-400">
-            {tasks.length}/{totalCount} shown
-          </span>
-        </div>
-        <span>Priority</span>
-        <span>Schedule</span>
-        <span>State</span>
-        <span className="text-right">Actions</span>
-      </div>
+    <div aria-label="Task list" className="tf-animate-in space-y-4">
+      {GROUP_ORDER.map((groupStatus) => {
+        const groupTasks = tasks.filter(
+          (task) => resolveTaskStatus(task) === groupStatus
+        );
+        const isCollapsed = collapsedGroups[groupStatus];
+        const groupLabel = TASK_STATUS_META[groupStatus].label;
 
-      {/* Mobile Count Strip */}
-      <div className="flex items-center justify-between border-b border-slate-100 bg-white px-4 py-2 text-xs text-slate-500 md:hidden">
-        <span>
-          Showing{' '}
-          <span className="font-mono-data font-semibold text-slate-800">
-            {tasks.length}
-          </span>{' '}
-          of{' '}
-          <span className="font-mono-data font-semibold text-slate-800">
-            {totalCount}
-          </span>{' '}
-          {totalCount === 1 ? 'task' : 'tasks'}
-        </span>
-      </div>
+        return (
+          <section
+            key={groupStatus}
+            aria-label={`${groupLabel} tasks`}
+            className="tf-glass-card overflow-visible rounded-[24px] border border-white/80 shadow-[0_12px_34px_-14px_rgba(31,20,56,0.07)]"
+          >
+            {/* Group Header Pill Bar */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+              <button
+                type="button"
+                onClick={() => onToggleGroup(groupStatus)}
+                aria-expanded={!isCollapsed}
+                className="group flex cursor-pointer items-center gap-2.5 rounded-full focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full text-neutral-600 transition-colors group-hover:bg-white/80 group-hover:text-black">
+                  {isCollapsed ? (
+                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </span>
 
-      <div className="divide-y divide-slate-200/75">
-        {tasks.map((task) => (
-          <TaskItem
-            key={task.id}
-            task={task}
-            onToggleComplete={onToggleComplete}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        ))}
-      </div>
+                <span className="inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+                  <span className="text-[15px] font-semibold tracking-tight text-black">
+                    {groupLabel}
+                  </span>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-tf-coral px-1.5 text-[11px] font-semibold text-white tabular-nums">
+                    {groupTasks.length}
+                  </span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenAddWithStatus(groupStatus)}
+                aria-label={`Add task to ${groupLabel}`}
+                title={`Add task to ${groupLabel}`}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Collapsible Table Body */}
+            {!isCollapsed ? (
+              <div className="pb-2">
+                {groupTasks.length === 0 ? (
+                  <div className="flex items-center justify-between border-t border-black/5 px-5 py-4 text-xs text-neutral-400">
+                    <span>No tasks in {groupLabel}.</span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenAddWithStatus(groupStatus)}
+                      className="cursor-pointer font-medium text-tf-coral transition-colors hover:text-tf-coral-dark"
+                    >
+                      + Add task
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {/* Desktop Table Column Headers */}
+                    <div className="hidden px-5 pt-1 pb-2 text-xs font-medium text-neutral-400 lg:grid lg:grid-cols-[minmax(165px,1.2fr)_minmax(180px,1.55fr)_116px_96px_80px_112px_94px] lg:items-center lg:gap-4">
+                      <span>Task name</span>
+                      <span>Description</span>
+                      <span>Deadline</span>
+                      <span>Category</span>
+                      <span>Priority</span>
+                      <span>Status</span>
+                      <span className="text-right">Actions</span>
+                    </div>
+
+                    <div className="divide-y divide-black/[0.04] px-2 lg:px-0">
+                      {groupTasks.map((task) => (
+                        <TaskItem
+                          key={task.id}
+                          task={task}
+                          onToggleComplete={onToggleComplete}
+                          onChangeStatus={onChangeStatus}
+                          onEdit={onEdit}
+                          onDelete={onDelete}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </section>
+        );
+      })}
     </div>
   );
 }

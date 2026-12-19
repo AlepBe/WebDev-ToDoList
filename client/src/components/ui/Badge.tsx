@@ -1,79 +1,83 @@
-import { TaskPriority } from '../../types/task';
+import {
+  TASK_STATUS_META,
+  TaskPriority,
+  TaskStatus,
+} from '../../types/task';
+
+interface CategoryBadgeProps {
+  category: string;
+}
+
+function getCategoryClasses(category: string): string {
+  const key = category.trim().toLowerCase();
+  if (key === 'design') {
+    return 'bg-tf-coral text-white';
+  }
+  if (key === 'frontend') {
+    return 'bg-tf-lavender text-white';
+  }
+  if (key === 'backend') {
+    return 'bg-neutral-900 text-white';
+  }
+  if (key === 'research') {
+    return 'bg-amber-400/90 text-black';
+  }
+  return 'bg-tf-lavender-light text-tf-lavender-deep';
+}
+
+export function CategoryBadge({ category }: CategoryBadgeProps) {
+  return (
+    <span
+      className={`inline-flex min-w-[78px] items-center justify-center rounded-full px-3 py-1 text-xs font-medium tracking-tight ${getCategoryClasses(category)}`}
+    >
+      {category}
+    </span>
+  );
+}
 
 interface PriorityBadgeProps {
   priority: TaskPriority;
 }
 
-function PrioritySignalBars({ priority }: { priority: TaskPriority }) {
-  const level = priority === 'High' ? 3 : priority === 'Medium' ? 2 : 1;
-  const activeColor =
-    priority === 'High'
-      ? 'bg-rose-600'
-      : priority === 'Medium'
-        ? 'bg-amber-500'
-        : 'bg-sky-600';
-
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex items-end gap-[2px] self-center"
-    >
-      <span className={`h-1.5 w-[2.5px] rounded-[1px] ${activeColor}`} />
-      <span
-        className={`h-2.5 w-[2.5px] rounded-[1px] ${
-          level >= 2 ? activeColor : 'bg-slate-300'
-        }`}
-      />
-      <span
-        className={`h-3.5 w-[2.5px] rounded-[1px] ${
-          level >= 3 ? activeColor : 'bg-slate-300'
-        }`}
-      />
-    </span>
-  );
-}
-
-const PRIORITY_CONTAINER: Record<TaskPriority, string> = {
-  High: 'border-rose-200/90 bg-rose-50/60 text-rose-800',
-  Medium: 'border-amber-200/90 bg-amber-50/60 text-amber-800',
-  Low: 'border-slate-200 bg-slate-50 text-slate-700',
+const PRIORITY_STYLES: Record<TaskPriority, string> = {
+  Low: 'bg-emerald-50/95 text-emerald-600 ring-1 ring-emerald-200/70 ring-inset',
+  Medium:
+    'bg-tf-lavender-light text-tf-lavender-deep ring-1 ring-tf-lavender/40 ring-inset',
+  High: 'bg-tf-peach-light text-tf-coral-dark ring-1 ring-tf-coral/35 ring-inset',
 };
 
 export function PriorityBadge({ priority }: PriorityBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-0.5 text-xs font-medium ${PRIORITY_CONTAINER[priority]}`}
+      className={`inline-flex min-w-[64px] items-center justify-center rounded-full px-3 py-1 text-xs font-semibold ${PRIORITY_STYLES[priority]}`}
     >
-      <PrioritySignalBars priority={priority} />
-      <span>{priority}</span>
+      {priority}
     </span>
   );
 }
 
 interface StatusBadgeProps {
-  completed: boolean;
+  status: TaskStatus;
   overdue?: boolean;
 }
 
-export function StatusBadge({ completed, overdue = false }: StatusBadgeProps) {
-  if (completed) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-emerald-200/90 bg-emerald-50/70 px-2 py-0.5 text-xs font-medium text-emerald-800">
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-[2px] bg-emerald-600"
-        />
-        Completed
-      </span>
-    );
-  }
+const STATUS_STYLES: Record<TaskStatus, string> = {
+  todo: 'bg-white text-neutral-700 ring-1 ring-neutral-200/90 ring-inset',
+  in_progress:
+    'bg-tf-peach-light/85 text-tf-coral-dark ring-1 ring-tf-coral/25 ring-inset',
+  on_review:
+    'bg-tf-lavender-light/90 text-tf-lavender-deep ring-1 ring-tf-lavender/35 ring-inset',
+  completed:
+    'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 ring-inset',
+};
 
-  if (overdue) {
+export function StatusBadge({ status, overdue = false }: StatusBadgeProps) {
+  if (overdue && status !== 'completed') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-rose-300 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-800">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-600 ring-1 ring-rose-200 ring-inset">
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-[2px] bg-rose-600"
+          className="h-1.5 w-1.5 rounded-full bg-rose-500"
         />
         Overdue
       </span>
@@ -81,12 +85,22 @@ export function StatusBadge({ completed, overdue = false }: StatusBadgeProps) {
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700">
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STATUS_STYLES[status]}`}
+    >
       <span
         aria-hidden="true"
-        className="h-1.5 w-1.5 rounded-full border-[1.5px] border-indigo-600"
+        className={`h-1.5 w-1.5 rounded-full ${
+          status === 'completed'
+            ? 'bg-emerald-500'
+            : status === 'in_progress'
+              ? 'bg-tf-coral'
+              : status === 'on_review'
+                ? 'bg-tf-lavender'
+                : 'bg-neutral-400'
+        }`}
       />
-      Active
+      {TASK_STATUS_META[status].label}
     </span>
   );
 }

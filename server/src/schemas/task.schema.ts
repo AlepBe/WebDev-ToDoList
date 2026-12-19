@@ -25,6 +25,15 @@ export const taskPrioritySchema = z.enum(['Low', 'Medium', 'High'], {
   errorMap: () => ({ message: 'Priority must be one of: Low, Medium, High' }),
 });
 
+export const taskStatusSchema = z.enum(
+  ['todo', 'in_progress', 'on_review', 'completed'],
+  {
+    errorMap: () => ({
+      message: 'Status must be one of: todo, in_progress, on_review, completed',
+    }),
+  }
+);
+
 export const taskIdParamSchema = z.object({
   id: z
     .string()
@@ -33,8 +42,11 @@ export const taskIdParamSchema = z.object({
 });
 
 export const taskQuerySchema = z.object({
-  status: z.enum(['all', 'active', 'completed']).optional(),
+  status: z
+    .enum(['all', 'active', 'completed', 'todo', 'in_progress', 'on_review'])
+    .optional(),
   priority: taskPrioritySchema.optional(),
+  category: z.string().trim().max(50).optional(),
   search: z.string().trim().max(200).optional(),
   sort: z.enum(['newest', 'oldest', 'dueDate']).optional(),
 });
@@ -87,12 +99,22 @@ export const createTaskSchema = z
       .refine((val) => val.length <= 2000, {
         message: 'Description must be 2000 characters or fewer',
       }),
+    category: z
+      .union([z.string(), z.null()])
+      .optional()
+      .transform((val) => {
+        const trimmed = val ? val.trim() : '';
+        return trimmed === '' ? 'General' : trimmed;
+      })
+      .refine((val) => val.length <= 50, {
+        message: 'Category must be 50 characters or fewer',
+      }),
     priority: taskPrioritySchema.optional().default('Medium'),
+    status: taskStatusSchema.optional(),
     dueDate: createDueDateSchema,
     completed: z
       .boolean({ invalid_type_error: 'Completed status must be a boolean' })
-      .optional()
-      .default(false),
+      .optional(),
   })
   .strict();
 
@@ -114,7 +136,19 @@ export const updateTaskSchema = z
       .refine((val) => val === undefined || val.length <= 2000, {
         message: 'Description must be 2000 characters or fewer',
       }),
+    category: z
+      .union([z.string(), z.null()])
+      .optional()
+      .transform((val) => {
+        if (val === undefined) return undefined;
+        const trimmed = val ? val.trim() : '';
+        return trimmed === '' ? 'General' : trimmed;
+      })
+      .refine((val) => val === undefined || val.length <= 50, {
+        message: 'Category must be 50 characters or fewer',
+      }),
     priority: taskPrioritySchema.optional(),
+    status: taskStatusSchema.optional(),
     dueDate: updateDueDateSchema,
     completed: z
       .boolean({ invalid_type_error: 'Completed status must be a boolean' })
@@ -125,7 +159,9 @@ export const updateTaskSchema = z
     (data) =>
       data.title !== undefined ||
       data.description !== undefined ||
+      data.category !== undefined ||
       data.priority !== undefined ||
+      data.status !== undefined ||
       data.dueDate !== undefined ||
       data.completed !== undefined,
     {

@@ -1,334 +1,234 @@
 import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Flame,
-  Layers,
+  Bell,
+  Briefcase,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  MessageSquare,
+  MoreHorizontal,
   X,
 } from 'lucide-react';
-import {
-  DashboardStats,
-  SidebarView,
-  TaskPriority,
-  TaskPriorityFilter,
-} from '../../types/task';
+import { DashboardStats, SidebarNavKey } from '../../types/task';
 
 interface SidebarProps {
-  activeView: SidebarView;
-  onSelectView: (view: SidebarView) => void;
-  priorityFilter: TaskPriorityFilter;
-  onQuickFilterPriority: (priority: TaskPriority) => void;
+  activeNav: SidebarNavKey;
+  onSelectNav: (nav: SidebarNavKey) => void;
   stats: DashboardStats;
+  isExpandedDesktop: boolean;
+  onToggleExpandDesktop: () => void;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
 }
 
 export function Sidebar({
-  activeView,
-  onSelectView,
-  priorityFilter,
-  onQuickFilterPriority,
+  activeNav,
+  onSelectNav,
   stats,
+  isExpandedDesktop,
+  onToggleExpandDesktop,
   isOpenMobile,
   onCloseMobile,
 }: SidebarProps) {
   const navItems: Array<{
-    id: SidebarView;
+    id: SidebarNavKey;
     label: string;
-    count: number;
-    icon: typeof Layers;
-    badgeTone?: 'default' | 'alert';
+    icon: typeof Home;
+    badge?: number;
   }> = [
+    { id: 'home', label: 'Home', icon: Home },
     {
-      id: 'all',
-      label: 'All Tasks',
-      count: stats.total,
-      icon: Layers,
+      id: 'notifications',
+      label: 'Notifications',
+      icon: Bell,
+      badge: stats.overdue > 0 ? stats.overdue : undefined,
     },
+    { id: 'messages', label: 'Messages', icon: MessageSquare },
+    { id: 'calendar', label: 'Calendar', icon: Calendar },
     {
-      id: 'active',
-      label: 'Active Queue',
-      count: stats.active,
-      icon: Clock,
+      id: 'tasks',
+      label: 'Task Management',
+      icon: Briefcase,
+      badge: stats.active > 0 ? stats.active : undefined,
     },
-    {
-      id: 'completed',
-      label: 'Completed',
-      count: stats.completed,
-      icon: CheckCircle2,
-    },
-    {
-      id: 'high-priority',
-      label: 'High Priority',
-      count: stats.highPriorityActive,
-      icon: Flame,
-    },
-    {
-      id: 'overdue',
-      label: 'Overdue',
-      count: stats.overdue,
-      icon: AlertCircle,
-      badgeTone: stats.overdue > 0 ? 'alert' : 'default',
-    },
+    { id: 'more', label: 'More', icon: MoreHorizontal },
   ];
 
-  const priorityRows: Array<{
-    priority: TaskPriority;
-    count: number;
-    barClass: string;
-  }> = [
-    {
-      priority: 'High',
-      count: stats.highPriorityActive,
-      barClass: 'bg-rose-500',
-    },
-    {
-      priority: 'Medium',
-      count: stats.mediumPriorityActive,
-      barClass: 'bg-amber-400',
-    },
-    {
-      priority: 'Low',
-      count: stats.lowPriorityActive,
-      barClass: 'bg-sky-400',
-    },
-  ];
-
-  const handleSelect = (view: SidebarView) => {
-    onSelectView(view);
+  const handleSelect = (id: SidebarNavKey) => {
+    onSelectNav(id);
     onCloseMobile();
   };
 
-  const handlePriorityClick = (priority: TaskPriority) => {
-    onQuickFilterPriority(priority);
-    onCloseMobile();
-  };
-
-  const progressScale = Math.min(
-    1,
-    Math.max(0, stats.completionPercentage / 100)
-  );
-
-  const renderSidebarContent = (isMobileDrawer: boolean) => (
-    <div className="flex h-full flex-col border-r border-slate-800 bg-slate-950 text-slate-300">
-      {/* Architectural Brand Block */}
-      <div className="flex h-14 items-center justify-between border-b border-slate-800/90 px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-indigo-400/30 bg-indigo-600 text-white shadow-2xs">
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M2.5 4.5H13.5M2.5 8H9.5M2.5 11.5H6.5M10.5 10.5L12 12L14.5 9"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+  const renderRailContent = (expanded: boolean, isMobileDrawer: boolean) => (
+    <div className="tf-sidebar-surface flex h-full flex-col items-center justify-between rounded-[28px] border border-white/80 px-3 py-5 shadow-[0_14px_40px_-14px_rgba(31,20,56,0.08)]">
+      {/* Top section: Avatar + Navigation */}
+      <div className="flex w-full flex-col items-center gap-6">
+        {/* User Profile Avatar */}
+        <div
+          className={`flex w-full items-center ${
+            expanded ? 'justify-between px-1.5' : 'justify-center'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div className="relative shrink-0">
+              <div
+                aria-label="User profile Alif Salsabil"
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-tf-peach-light via-white to-tf-lavender-light text-sm font-bold text-black shadow-xs"
+              >
+                AS
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute top-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-tf-coral"
               />
-            </svg>
+            </div>
+
+            {expanded ? (
+              <div className="min-w-0">
+                <p
+                  translate="no"
+                  className="truncate text-sm font-semibold text-black"
+                >
+                  Alif Salsabil
+                </p>
+                <p className="truncate text-xs text-neutral-500">TaskFlow Pro</p>
+              </div>
+            ) : null}
           </div>
-          <div className="flex items-baseline gap-2">
-            <span
-              translate="no"
-              className="text-sm font-bold tracking-tight text-white"
+
+          {isMobileDrawer ? (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Close navigation menu"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-2xs transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden lg:hidden"
             >
-              TaskFlow
-            </span>
-            <span className="font-mono-data rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
-              Workspace
-            </span>
-          </div>
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
 
-        {isMobileDrawer ? (
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            aria-label="Close navigation menu"
-            className="cursor-pointer rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden lg:hidden"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        ) : null}
-      </div>
-
-      {/* Navigation & Priority Matrix */}
-      <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 py-4">
-        <nav aria-label="Workspace views" className="space-y-0.5">
-          <p className="mb-2 px-2.5 text-xs font-medium text-slate-500">
-            Views
-          </p>
-
+        {/* Circular Icon Navigation Stack */}
+        <nav
+          aria-label="Primary navigation"
+          className="flex w-full flex-col items-center gap-3"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeView === item.id;
+            const isActive = activeNav === item.id;
 
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden ${
+                title={item.label}
+                className={`group relative flex cursor-pointer items-center transition-colors focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:ring-offset-2 focus-visible:outline-hidden ${
+                  expanded
+                    ? 'w-full justify-between rounded-full px-3.5 py-2.5'
+                    : 'h-11 w-11 justify-center rounded-full'
+                } ${
                   isActive
-                    ? 'bg-slate-800/90 text-white ring-1 ring-slate-700/80'
-                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                    ? 'bg-tf-coral text-white shadow-[0_10px_22px_-6px_rgba(246,123,86,0.65)]'
+                    : 'bg-white/95 text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.12)] hover:bg-white hover:text-tf-coral'
                 }`}
               >
-                {isActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-indigo-400"
-                  />
+                <span className="flex items-center gap-3">
+                  <Icon className="h-[19px] w-[19px] shrink-0 stroke-[1.9]" aria-hidden="true" />
+                  {expanded ? (
+                    <span className="text-sm font-medium">{item.label}</span>
+                  ) : null}
+                </span>
+
+                {item.badge !== undefined ? (
+                  expanded ? (
+                    <span
+                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
+                        isActive
+                          ? 'bg-white/25 text-white'
+                          : 'bg-tf-coral text-white'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-white px-1 text-[10px] font-bold tabular-nums ${
+                        isActive
+                          ? 'bg-black text-white'
+                          : 'bg-tf-coral text-white'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )
                 ) : null}
-
-                <span className="flex items-center gap-2.5">
-                  <Icon
-                    className={`h-4 w-4 ${
-                      isActive
-                        ? 'text-indigo-400'
-                        : item.badgeTone === 'alert'
-                          ? 'text-rose-400'
-                          : 'text-slate-500'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>{item.label}</span>
-                </span>
-
-                <span
-                  className={`font-mono-data inline-flex min-w-[24px] items-center justify-center rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                    isActive
-                      ? 'bg-slate-950/80 text-indigo-300'
-                      : item.badgeTone === 'alert'
-                        ? 'bg-rose-500/15 text-rose-300'
-                        : 'text-slate-500'
-                  }`}
-                >
-                  {item.count}
-                </span>
               </button>
             );
           })}
         </nav>
-
-        {/* Structural Active Priority Breakdown */}
-        <div className="border-t border-slate-800/80 pt-4">
-          <div className="mb-2.5 flex items-center justify-between px-2.5">
-            <span className="text-xs font-medium text-slate-500">
-              Active by Priority
-            </span>
-            <span className="font-mono-data text-[11px] text-slate-500">
-              {stats.active} open
-            </span>
-          </div>
-
-          <div className="space-y-1">
-            {priorityRows.map((row) => {
-              const ratio =
-                stats.active === 0
-                  ? 0
-                  : Math.min(1, Math.max(0, row.count / stats.active));
-              const isSelected = priorityFilter === row.priority;
-
-              return (
-                <button
-                  key={row.priority}
-                  type="button"
-                  onClick={() => handlePriorityClick(row.priority)}
-                  className={`group flex w-full cursor-pointer flex-col gap-1.5 rounded-md px-2.5 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden ${
-                    isSelected
-                      ? 'bg-slate-800/70 text-white'
-                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between text-xs">
-                    <span className="font-medium">{row.priority}</span>
-                    <span className="font-mono-data text-[11px] text-slate-400">
-                      {row.count}
-                    </span>
-                  </div>
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${row.barClass}`}
-                      style={{ transform: `scaleX(${ratio})` }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
-      {/* Execution Meter & Shortcuts Footer */}
-      <div className="space-y-3 border-t border-slate-800/90 bg-slate-950 p-3.5">
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-300">Queue Progress</span>
-            <span className="font-mono-data font-semibold text-indigo-400">
-              {stats.completionPercentage}%
-            </span>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label="Task completion percentage"
-            aria-valuenow={stats.completionPercentage}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800"
-          >
+      {/* Bottom Expand / Collapse Toggle */}
+      {!isMobileDrawer ? (
+        <button
+          type="button"
+          onClick={onToggleExpandDesktop}
+          aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          title={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          className="mt-6 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.14)] transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
+        >
+          {expanded ? (
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+      ) : (
+        <div className="mt-6 w-full rounded-2xl bg-white/80 p-3.5 text-center">
+          <p className="text-xs font-medium text-neutral-500">
+            Workspace Progress
+          </p>
+          <p className="mt-1 text-lg font-bold text-black tabular-nums">
+            {stats.completionPercentage}%
+          </p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-tf-lavender-light">
             <div
-              className="h-full w-full origin-left rounded-full bg-indigo-500 transition-transform duration-300"
-              style={{ transform: `scaleX(${progressScale})` }}
+              className="h-full w-full origin-left rounded-full bg-tf-coral transition-transform duration-300"
+              style={{
+                transform: `scaleX(${Math.min(1, Math.max(0, stats.completionPercentage / 100))})`,
+              }}
             />
           </div>
-
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Completed ratio</span>
-            <span className="font-mono-data text-slate-300">
-              {stats.completed}/{stats.total}
-            </span>
-          </div>
         </div>
-
-        <div className="hidden items-center justify-between px-1 text-[11px] text-slate-500 lg:flex">
-          <span className="inline-flex items-center gap-1.5">
-            <kbd className="font-mono-data rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-400">
-              N
-            </kbd>
-            New task
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <kbd className="font-mono-data rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-400">
-              /
-            </kbd>
-            Search
-          </span>
-        </div>
-      </div>
+      )}
     </div>
   );
 
   return (
     <>
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:z-30 lg:flex lg:w-60 lg:flex-col">
-        {renderSidebarContent(false)}
+      {/* Desktop Floating Frosted Sidebar */}
+      <aside
+        className={`hidden shrink-0 transition-[width] duration-200 lg:sticky lg:top-5 lg:block lg:h-[calc(100vh-2.5rem)] ${
+          isExpandedDesktop ? 'lg:w-56' : 'lg:w-[76px]'
+        }`}
+      >
+        {renderRailContent(isExpandedDesktop, false)}
       </aside>
 
+      {/* Mobile & Tablet Collapsible Drawer */}
       {isOpenMobile ? (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
+        <div className="fixed inset-0 z-40 flex p-3 lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/25 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-50 flex w-72 max-w-[85vw] flex-col shadow-2xl">
-            {renderSidebarContent(true)}
+          <aside className="tf-animate-in relative z-50 h-full w-68 max-w-[84vw]">
+            {renderRailContent(true, true)}
           </aside>
         </div>
       ) : null}

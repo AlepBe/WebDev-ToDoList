@@ -1,10 +1,14 @@
 export type TaskPriority = 'Low' | 'Medium' | 'High';
 
+export type TaskStatus = 'todo' | 'in_progress' | 'on_review' | 'completed';
+
 export interface Task {
   id: number;
   title: string;
   description: string;
+  category: string;
   priority: TaskPriority;
+  status: TaskStatus;
   dueDate: string | null;
   completed: boolean;
   createdAt: string;
@@ -15,7 +19,9 @@ export interface TaskRow {
   id: number;
   title: string;
   description: string;
+  category: string;
   priority: TaskPriority;
+  status: TaskStatus;
   due_date: string | null;
   completed: number;
   created_at: string;
@@ -29,8 +35,9 @@ export interface TaskStats {
 }
 
 export interface TaskQueryFilters {
-  status?: 'all' | 'active' | 'completed';
+  status?: 'all' | 'active' | 'completed' | TaskStatus;
   priority?: TaskPriority;
+  category?: string;
   search?: string;
   sort?: 'newest' | 'oldest' | 'dueDate';
 }

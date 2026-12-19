@@ -23,7 +23,9 @@ const SAMPLE_TASKS: Task[] = [
     id: 1,
     title: 'Implement Express REST API',
     description: 'Build CRUD endpoints with SQLite and Zod validation',
+    category: 'Backend',
     priority: 'High',
+    status: 'todo',
     dueDate: '2026-12-25',
     completed: false,
     createdAt: '2026-12-19T02:00:00.000Z',
@@ -32,8 +34,10 @@ const SAMPLE_TASKS: Task[] = [
   {
     id: 2,
     title: 'Configure Tailwind CSS styling',
-    description: 'Apply SaaS dashboard color palette and responsive layout',
+    description: 'Apply peach-to-lavender SaaS dashboard palette and layout',
+    category: 'Design',
     priority: 'Medium',
+    status: 'completed',
     dueDate: '2026-12-28',
     completed: true,
     createdAt: '2026-12-19T01:00:00.000Z',
@@ -46,15 +50,15 @@ describe('TaskFlow Frontend Application', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the task list and dashboard statistics accurately', async () => {
+  it('renders grouped task sections and dashboard statistics accurately', async () => {
     mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
 
     render(<App />);
 
-    // Initially shows loading indicator
-    expect(screen.getByRole('status', { name: /loading tasks/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: /loading tasks/i })
+    ).toBeInTheDocument();
 
-    // Renders loaded tasks
     expect(
       await screen.findByText('Implement Express REST API')
     ).toBeInTheDocument();
@@ -62,21 +66,22 @@ describe('TaskFlow Frontend Application', () => {
       screen.getByText('Configure Tailwind CSS styling')
     ).toBeInTheDocument();
 
-    // Verifies dashboard statistics
     expect(screen.getByTestId('stat-total')).toHaveTextContent('2');
     expect(screen.getByTestId('stat-active')).toHaveTextContent('1');
     expect(screen.getByTestId('stat-completed')).toHaveTextContent('1');
   });
 
-  it('displays empty state when no tasks exist and allows creating a task', async () => {
+  it('displays empty state when no tasks exist and allows creating a task with category and status', async () => {
     const user = userEvent.setup();
     mockedApi.getTasks.mockResolvedValueOnce([]);
 
     const createdTask: Task = {
       id: 10,
-      title: 'Write Bahasa Indonesia README',
-      description: 'Document installation and REST API usage',
+      title: 'Review project brief',
+      description: 'Familiarize with project goals and requirements',
+      category: 'Design',
       priority: 'High',
+      status: 'in_progress',
       dueDate: '2026-12-22',
       completed: false,
       createdAt: '2026-12-19T03:00:00.000Z',
@@ -95,18 +100,26 @@ describe('TaskFlow Frontend Application', () => {
     const dialog = screen.getByRole('dialog');
     await user.type(
       within(dialog).getByLabelText(/task title/i),
-      'Write Bahasa Indonesia README'
+      'Review project brief'
     );
     await user.type(
       within(dialog).getByLabelText(/description/i),
-      'Document installation and REST API usage'
+      'Familiarize with project goals and requirements'
+    );
+    await user.selectOptions(
+      within(dialog).getByLabelText(/category/i),
+      'Design'
     );
     await user.selectOptions(
       within(dialog).getByLabelText(/priority/i),
       'High'
     );
+    await user.selectOptions(
+      within(dialog).getByLabelText(/status/i),
+      'in_progress'
+    );
     await user.type(
-      within(dialog).getByLabelText(/due date/i),
+      within(dialog).getByLabelText(/deadline/i),
       '2026-12-22'
     );
 
@@ -115,15 +128,15 @@ describe('TaskFlow Frontend Application', () => {
     );
 
     expect(mockedApi.createTask).toHaveBeenCalledWith({
-      title: 'Write Bahasa Indonesia README',
-      description: 'Document installation and REST API usage',
+      title: 'Review project brief',
+      description: 'Familiarize with project goals and requirements',
+      category: 'Design',
       priority: 'High',
+      status: 'in_progress',
       dueDate: '2026-12-22',
     });
 
-    expect(
-      await screen.findByText('Write Bahasa Indonesia README')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Review project brief')).toBeInTheDocument();
     expect(screen.getByTestId('stat-total')).toHaveTextContent('1');
   });
 
@@ -134,7 +147,7 @@ describe('TaskFlow Frontend Application', () => {
     render(<App />);
     await screen.findByText('Implement Express REST API');
 
-    await user.click(screen.getByRole('button', { name: /add task/i }));
+    await user.click(screen.getByRole('button', { name: /^add task$/i }));
 
     const dialog = screen.getByRole('dialog');
     await user.type(within(dialog).getByLabelText(/task title/i), '   ');
@@ -148,7 +161,7 @@ describe('TaskFlow Frontend Application', () => {
     expect(mockedApi.createTask).not.toHaveBeenCalled();
   });
 
-  it('allows editing an existing task title, priority, and description', async () => {
+  it('allows editing an existing task title, category, priority, status, and description', async () => {
     const user = userEvent.setup();
     mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
 
@@ -156,7 +169,9 @@ describe('TaskFlow Frontend Application', () => {
       ...SAMPLE_TASKS[0],
       title: 'Implement Express & SQLite REST API',
       description: 'Updated backend specification',
+      category: 'Frontend',
       priority: 'Low',
+      status: 'on_review',
       updatedAt: '2026-12-19T04:00:00.000Z',
     };
     mockedApi.updateTask.mockResolvedValueOnce(updatedTask);
@@ -179,7 +194,15 @@ describe('TaskFlow Frontend Application', () => {
     await user.clear(descInput);
     await user.type(descInput, 'Updated backend specification');
 
+    await user.selectOptions(
+      within(dialog).getByLabelText(/category/i),
+      'Frontend'
+    );
     await user.selectOptions(within(dialog).getByLabelText(/priority/i), 'Low');
+    await user.selectOptions(
+      within(dialog).getByLabelText(/status/i),
+      'on_review'
+    );
 
     await user.click(
       within(dialog).getByRole('button', { name: /save changes/i })
@@ -188,7 +211,9 @@ describe('TaskFlow Frontend Application', () => {
     expect(mockedApi.updateTask).toHaveBeenCalledWith(1, {
       title: 'Implement Express & SQLite REST API',
       description: 'Updated backend specification',
+      category: 'Frontend',
       priority: 'Low',
+      status: 'on_review',
       dueDate: '2026-12-25',
       completed: false,
     });
@@ -204,6 +229,7 @@ describe('TaskFlow Frontend Application', () => {
 
     mockedApi.updateTask.mockResolvedValueOnce({
       ...SAMPLE_TASKS[0],
+      status: 'completed',
       completed: true,
       updatedAt: '2026-12-19T04:10:00.000Z',
     });
@@ -238,7 +264,6 @@ describe('TaskFlow Frontend Application', () => {
       })
     );
 
-    // Confirmation modal opens
     const dialog = screen.getByRole('dialog');
     expect(
       within(dialog).getByRole('heading', { name: 'Delete Task' })
@@ -265,7 +290,6 @@ describe('TaskFlow Frontend Application', () => {
     render(<App />);
     await screen.findByText('Implement Express REST API');
 
-    // Filter by Completed status tab
     const statusGroup = screen.getByRole('group', {
       name: /filter by status/i,
     });
@@ -280,7 +304,6 @@ describe('TaskFlow Frontend Application', () => {
       screen.getByText('Configure Tailwind CSS styling')
     ).toBeInTheDocument();
 
-    // Switch back to All and filter by High priority
     await user.click(within(statusGroup).getByRole('button', { name: 'All' }));
     await user.selectOptions(
       screen.getByLabelText(/filter by priority/i),
@@ -291,15 +314,15 @@ describe('TaskFlow Frontend Application', () => {
       screen.queryByText('Configure Tailwind CSS styling')
     ).not.toBeInTheDocument();
 
-    // Search for non-existent keyword -> triggers No matching tasks found state
-    const searchInput = screen.getByRole('searchbox', { name: /search tasks/i });
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search tasks/i,
+    });
     await user.type(searchInput, 'nonexistent-keyword-xyz');
 
     expect(
       await screen.findByText('No matching tasks found')
     ).toBeInTheDocument();
 
-    // Clear filters restores full task list
     await user.click(
       screen.getByRole('button', { name: /clear search & filters/i })
     );
@@ -330,26 +353,42 @@ describe('TaskFlow Frontend Application', () => {
     expect(mockedApi.getTasks).toHaveBeenCalledTimes(2);
   });
 
-  it('switches cleanly between Ledger and Board structural views', async () => {
+  it('switches cleanly between Board, List, and Timeline views and collapses task groups', async () => {
     const user = userEvent.setup();
     mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
 
     render(<App />);
     await screen.findByText('Implement Express REST API');
 
+    // Collapse the "To Do" group and confirm task hides
+    const todoSection = screen.getByRole('region', { name: /to do tasks/i });
+    const collapseBtn = within(todoSection).getByRole('button', {
+      name: /^to do/i,
+    });
+    await user.click(collapseBtn);
+    expect(
+      screen.queryByText('Implement Express REST API')
+    ).not.toBeInTheDocument();
+
+    // Expand back
+    await user.click(collapseBtn);
+    expect(screen.getByText('Implement Express REST API')).toBeInTheDocument();
+
+    // Switch to Board view
     const layoutGroup = screen.getByRole('group', { name: /display layout/i });
     await user.click(
       within(layoutGroup).getByRole('button', { name: /board/i })
     );
+    expect(screen.getByLabelText('Task board view')).toBeInTheDocument();
 
-    expect(
-      screen.getByLabelText('Task priority board')
-    ).toBeInTheDocument();
-    expect(screen.getByText('Implement Express REST API')).toBeInTheDocument();
-
+    // Switch to Timeline view
     await user.click(
-      within(layoutGroup).getByRole('button', { name: /ledger/i })
+      within(layoutGroup).getByRole('button', { name: /timeline/i })
     );
+    expect(screen.getByLabelText('Task timeline view')).toBeInTheDocument();
+
+    // Switch back to List view
+    await user.click(within(layoutGroup).getByRole('button', { name: /list/i }));
     expect(screen.getByLabelText('Task list')).toBeInTheDocument();
   });
 });

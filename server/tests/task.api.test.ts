@@ -237,6 +237,57 @@ describe('TaskFlow REST API', () => {
       });
     });
 
+    it('persists category and workflow status and synchronizes status with completed checkbox', async () => {
+      const created = await request(app).post('/api/tasks').send({
+        title: 'Concept development',
+        description: 'Prepare 1-3 design options',
+        category: 'Design',
+        priority: 'High',
+        status: 'in_progress',
+        dueDate: '2026-12-25',
+      });
+
+      expect(created.status).toBe(201);
+      expect(created.body.data).toMatchObject({
+        category: 'Design',
+        status: 'in_progress',
+        completed: false,
+      });
+
+      const taskId = created.body.data.id;
+
+      // Move to on_review
+      const inReview = await request(app)
+        .patch(`/api/tasks/${taskId}`)
+        .send({ status: 'on_review', category: 'Frontend' });
+      expect(inReview.status).toBe(200);
+      expect(inReview.body.data).toMatchObject({
+        category: 'Frontend',
+        status: 'on_review',
+        completed: false,
+      });
+
+      // Checkbox mark completed syncs status -> completed
+      const checked = await request(app)
+        .patch(`/api/tasks/${taskId}`)
+        .send({ completed: true });
+      expect(checked.status).toBe(200);
+      expect(checked.body.data).toMatchObject({
+        status: 'completed',
+        completed: true,
+      });
+
+      // Uncheck syncs status back to todo
+      const unchecked = await request(app)
+        .patch(`/api/tasks/${taskId}`)
+        .send({ completed: false });
+      expect(unchecked.status).toBe(200);
+      expect(unchecked.body.data).toMatchObject({
+        status: 'todo',
+        completed: false,
+      });
+    });
+
     it('returns 400 on empty update payload or invalid field values', async () => {
       const created = await request(app).post('/api/tasks').send({
         title: 'Sample task',

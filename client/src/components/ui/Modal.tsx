@@ -43,26 +43,26 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/30 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative w-full ${maxWidthClass} rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xl ring-1 ring-slate-950/5`}
+        className={`tf-animate-in relative w-full ${maxWidthClass} rounded-[26px] border border-white/80 bg-white/95 p-6 shadow-[0_24px_60px_-16px_rgba(24,18,43,0.22)] backdrop-blur-xl`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-4">
           <div>
             <h2
               id="modal-title"
-              className="text-lg font-semibold tracking-tight text-balance text-slate-900"
+              className="text-lg font-semibold tracking-tight text-balance text-black"
             >
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-sm text-pretty text-slate-500">
+              <p className="mt-1 text-sm text-pretty text-neutral-500">
                 {description}
               </p>
             ) : null}
@@ -71,9 +71,9 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-neutral-100 text-neutral-500 transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 

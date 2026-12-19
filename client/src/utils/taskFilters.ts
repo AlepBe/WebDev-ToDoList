@@ -1,5 +1,7 @@
 import {
   DashboardStats,
+  resolveTaskCategory,
+  resolveTaskStatus,
   Task,
   TaskPriorityFilter,
   TaskSortOption,
@@ -14,29 +16,29 @@ export function computeDashboardStats(
   const total = tasks.length;
   let completed = 0;
   let overdue = 0;
-  let highPriorityActive = 0;
-  let mediumPriorityActive = 0;
-  let lowPriorityActive = 0;
+  let todo = 0;
+  let inProgress = 0;
+  let onReview = 0;
 
   for (const task of tasks) {
-    if (task.completed) {
+    const status = resolveTaskStatus(task);
+    if (task.completed || status === 'completed') {
       completed += 1;
     } else {
       if (isTaskOverdue(task.dueDate, task.completed, todayIso)) {
         overdue += 1;
       }
-      if (task.priority === 'High') {
-        highPriorityActive += 1;
-      } else if (task.priority === 'Medium') {
-        mediumPriorityActive += 1;
+      if (status === 'in_progress') {
+        inProgress += 1;
+      } else if (status === 'on_review') {
+        onReview += 1;
       } else {
-        lowPriorityActive += 1;
+        todo += 1;
       }
     }
   }
 
   const active = total - completed;
-  const onTrackActive = Math.max(0, active - overdue);
   const completionPercentage =
     total === 0 ? 0 : Math.round((completed / total) * 100);
 
@@ -45,10 +47,9 @@ export function computeDashboardStats(
     active,
     completed,
     overdue,
-    onTrackActive,
-    highPriorityActive,
-    mediumPriorityActive,
-    lowPriorityActive,
+    todo,
+    inProgress,
+    onReview,
     completionPercentage,
   };
 }
@@ -57,6 +58,7 @@ export interface FilterTasksOptions {
   searchQuery: string;
   statusFilter: TaskStatusFilter;
   priorityFilter: TaskPriorityFilter;
+  categoryFilter: string;
   overdueOnly: boolean;
   sortBy: TaskSortOption;
   todayIso?: string;
@@ -83,6 +85,13 @@ export function filterAndSortTasks(
       return false;
     }
     if (
+      options.categoryFilter !== 'All' &&
+      resolveTaskCategory(task).toLowerCase() !==
+        options.categoryFilter.toLowerCase()
+    ) {
+      return false;
+    }
+    if (
       options.overdueOnly &&
       !isTaskOverdue(task.dueDate, task.completed, todayIso)
     ) {
@@ -93,10 +102,10 @@ export function filterAndSortTasks(
       const matchesDesc = task.description
         .toLowerCase()
         .includes(normalizedQuery);
-      const matchesCode = `tf-${String(task.id).padStart(2, '0')}`.includes(
-        normalizedQuery
-      );
-      if (!matchesTitle && !matchesDesc && !matchesCode) {
+      const matchesCategory = resolveTaskCategory(task)
+        .toLowerCase()
+        .includes(normalizedQuery);
+      if (!matchesTitle && !matchesDesc && !matchesCategory) {
         return false;
       }
     }
