@@ -19,9 +19,11 @@ import { useToast } from '../hooks/useToast';
 import {
   SidebarView,
   Task,
+  TaskPriority,
   TaskPriorityFilter,
   TaskSortOption,
   TaskStatusFilter,
+  WorkspaceDisplayMode,
 } from '../types/task';
 import {
   computeDashboardStats,
@@ -35,6 +37,7 @@ interface InitialFilterState {
   priorityFilter: TaskPriorityFilter;
   overdueOnly: boolean;
   sortBy: TaskSortOption;
+  displayMode: WorkspaceDisplayMode;
 }
 
 const VALID_VIEWS = new Set<SidebarView>([
@@ -62,6 +65,7 @@ function readInitialUrlState(): InitialFilterState {
       priorityFilter: 'All',
       overdueOnly: false,
       sortBy: 'newest',
+      displayMode: 'ledger',
     };
   }
 
@@ -70,9 +74,9 @@ function readInitialUrlState(): InitialFilterState {
   const rawStatus = params.get('status') as TaskStatusFilter | null;
   const rawPriority = params.get('priority') as TaskPriorityFilter | null;
   const rawSort = params.get('sort') as TaskSortOption | null;
+  const rawLayout = params.get('layout');
 
-  const activeView =
-    rawView && VALID_VIEWS.has(rawView) ? rawView : 'all';
+  const activeView = rawView && VALID_VIEWS.has(rawView) ? rawView : 'all';
   const statusFilter =
     rawStatus && VALID_STATUS.has(rawStatus)
       ? rawStatus
@@ -97,6 +101,7 @@ function readInitialUrlState(): InitialFilterState {
     priorityFilter,
     overdueOnly: activeView === 'overdue' || params.get('overdue') === '1',
     sortBy: rawSort && VALID_SORTS.has(rawSort) ? rawSort : 'newest',
+    displayMode: rawLayout === 'board' ? 'board' : 'ledger',
   };
 }
 
@@ -116,7 +121,6 @@ export function DashboardPage() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Lazy URL-hydrated filter & navigation state
   const [initialState] = useState<InitialFilterState>(readInitialUrlState);
   const [activeView, setActiveView] = useState<SidebarView>(
     initialState.activeView
@@ -132,16 +136,21 @@ export function DashboardPage() {
   );
   const [overdueOnly, setOverdueOnly] = useState(initialState.overdueOnly);
   const [sortBy, setSortBy] = useState<TaskSortOption>(initialState.sortBy);
+  const [displayMode, setDisplayMode] = useState<WorkspaceDisplayMode>(
+    initialState.displayMode
+  );
 
   // Modals state
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [defaultFormPriority, setDefaultFormPriority] =
+    useState<TaskPriority>('Medium');
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isClearCompletedOpen, setIsClearCompletedOpen] = useState(false);
   const [isClearingCompleted, setIsClearingCompleted] = useState(false);
 
-  // Sync stateful filters to URL query parameters
+  // Sync stateful filters & layout to URL query parameters
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams();
@@ -150,6 +159,7 @@ export function DashboardPage() {
     if (priorityFilter !== 'All') params.set('priority', priorityFilter);
     if (overdueOnly) params.set('overdue', '1');
     if (sortBy !== 'newest') params.set('sort', sortBy);
+    if (displayMode !== 'ledger') params.set('layout', displayMode);
     if (deferredSearchQuery.trim() !== '') {
       params.set('q', deferredSearchQuery.trim());
     }
@@ -162,6 +172,7 @@ export function DashboardPage() {
     priorityFilter,
     overdueOnly,
     sortBy,
+    displayMode,
     deferredSearchQuery,
   ]);
 
@@ -190,6 +201,7 @@ export function DashboardPage() {
       } else if (event.key === 'n' || event.key === 'N') {
         event.preventDefault();
         setEditingTask(null);
+        setDefaultFormPriority('Medium');
         setIsFormOpen(true);
       }
     };
@@ -253,6 +265,16 @@ export function DashboardPage() {
     }
   }, []);
 
+  const handleQuickFilterPriority = useCallback((priority: TaskPriority) => {
+    setOverdueOnly(false);
+    setStatusFilter('active');
+    setPriorityFilter((current) => {
+      const next = current === priority ? 'All' : priority;
+      setActiveView(next === 'High' ? 'high-priority' : 'active');
+      return next;
+    });
+  }, []);
+
   const handleStatusFilterChange = useCallback(
     (nextStatus: TaskStatusFilter) => {
       setStatusFilter(nextStatus);
@@ -294,6 +316,13 @@ export function DashboardPage() {
 
   const handleOpenAddModal = useCallback(() => {
     setEditingTask(null);
+    setDefaultFormPriority('Medium');
+    setIsFormOpen(true);
+  }, []);
+
+  const handleOpenAddWithPriority = useCallback((priority: TaskPriority) => {
+    setEditingTask(null);
+    setDefaultFormPriority(priority);
     setIsFormOpen(true);
   }, []);
 
@@ -339,8 +368,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Accessibility Skip Link */}
+    <div className="min-h-screen bg-slate-100 text-slate-900">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-hidden"
@@ -351,15 +379,17 @@ export function DashboardPage() {
       <Sidebar
         activeView={activeView}
         onSelectView={handleSelectSidebarView}
+        priorityFilter={priorityFilter}
+        onQuickFilterPriority={handleQuickFilterPriority}
         stats={stats}
         isOpenMobile={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col lg:pl-60">
         <Header
           activeView={activeView}
-          completedCount={stats.completed}
+          stats={stats}
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           onOpenAddModal={handleOpenAddModal}
           onRequestClearCompleted={() => setIsClearCompletedOpen(true)}
@@ -368,7 +398,7 @@ export function DashboardPage() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 focus:outline-hidden sm:px-6 lg:px-8"
+          className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-5 focus:outline-hidden sm:px-6 lg:px-8"
         >
           <StatsCards
             stats={stats}
@@ -376,10 +406,10 @@ export function DashboardPage() {
             onSelectView={handleSelectSidebarView}
           />
 
-          {/* Unified Task Workspace Sheet */}
+          {/* Unified Architectural Workspace Ledger / Board Frame */}
           <section
             aria-label="Tasks workspace"
-            className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+            className="overflow-hidden rounded-xl border border-slate-200/95 bg-white shadow-2xs"
           >
             <TaskFilters
               searchQuery={searchQuery}
@@ -391,6 +421,8 @@ export function DashboardPage() {
               onPriorityChange={handlePriorityFilterChange}
               sortBy={sortBy}
               onSortChange={setSortBy}
+              displayMode={displayMode}
+              onDisplayModeChange={setDisplayMode}
               hasActiveFilters={hasActiveFilters}
               onResetFilters={handleResetFilters}
             />
@@ -398,10 +430,12 @@ export function DashboardPage() {
             <TaskList
               tasks={filteredTasks}
               totalCount={stats.total}
+              displayMode={displayMode}
               isLoading={isLoading}
               error={error}
               onRetry={() => void loadTasks()}
               onOpenAddModal={handleOpenAddModal}
+              onOpenAddWithPriority={handleOpenAddWithPriority}
               onResetFilters={handleResetFilters}
               onToggleComplete={handleToggleComplete}
               onEdit={handleOpenEditModal}
@@ -419,6 +453,7 @@ export function DashboardPage() {
           setEditingTask(null);
         }}
         editingTask={editingTask}
+        defaultPriority={defaultFormPriority}
         onCreate={addTask}
         onUpdate={editTask}
       />

@@ -7,11 +7,13 @@ import {
   TaskPriority,
   UpdateTaskPayload,
 } from '../../types/task';
+import { addDaysToIso, getLocalTodayIso } from '../../utils/date';
 
 interface TaskFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   editingTask: Task | null;
+  defaultPriority?: TaskPriority;
   onCreate: (payload: CreateTaskPayload) => Promise<Task>;
   onUpdate: (id: number, payload: UpdateTaskPayload) => Promise<Task>;
 }
@@ -25,6 +27,7 @@ interface FormErrors {
 
 interface TaskFormBodyProps {
   editingTask: Task | null;
+  defaultPriority: TaskPriority;
   onClose: () => void;
   onCreate: (payload: CreateTaskPayload) => Promise<Task>;
   onUpdate: (id: number, payload: UpdateTaskPayload) => Promise<Task>;
@@ -32,6 +35,7 @@ interface TaskFormBodyProps {
 
 function TaskFormBody({
   editingTask,
+  defaultPriority,
   onClose,
   onCreate,
   onUpdate,
@@ -44,12 +48,16 @@ function TaskFormBody({
     editingTask?.description ?? ''
   );
   const [priority, setPriority] = useState<TaskPriority>(
-    editingTask?.priority ?? 'Medium'
+    editingTask?.priority ?? defaultPriority
   );
   const [dueDate, setDueDate] = useState(editingTask?.dueDate ?? '');
   const [completed, setCompleted] = useState(editingTask?.completed ?? false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const todayIso = getLocalTodayIso();
+  const tomorrowIso = addDaysToIso(todayIso, 1);
+  const nextWeekIso = addDaysToIso(todayIso, 7);
 
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
@@ -132,9 +140,9 @@ function TaskFormBody({
       <div>
         <label
           htmlFor="task-title"
-          className="block text-sm font-medium text-slate-700"
+          className="block text-xs font-semibold text-slate-700"
         >
-          Task Title <span className="text-rose-500">*</span>
+          Task Title <span className="text-rose-600">*</span>
         </label>
         <input
           ref={titleInputRef}
@@ -151,13 +159,13 @@ function TaskFormBody({
               setErrors((prev) => ({ ...prev, title: undefined }));
             }
           }}
-          placeholder="e.g., Prepare sprint review presentation…"
+          placeholder="e.g., Finalize SQLite repository queries…"
           aria-invalid={Boolean(errors.title)}
           aria-describedby={errors.title ? 'task-title-error' : undefined}
-          className={`mt-1.5 min-h-[42px] w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:ring-2 focus:outline-hidden ${
+          className={`mt-1.5 min-h-[40px] w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:ring-2 focus:outline-hidden ${
             errors.title
               ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/15'
+              : 'border-slate-300 focus:border-indigo-600 focus:ring-indigo-600/15'
           }`}
         />
         {errors.title ? (
@@ -176,12 +184,12 @@ function TaskFormBody({
         <div className="flex items-center justify-between">
           <label
             htmlFor="task-description"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-xs font-semibold text-slate-700"
           >
             Description{' '}
             <span className="font-normal text-slate-400">(Optional)</span>
           </label>
-          <span className="text-xs text-slate-400 tabular-nums">
+          <span className="font-mono-data text-[11px] text-slate-400">
             {description.length}/2000
           </span>
         </div>
@@ -192,8 +200,8 @@ function TaskFormBody({
           maxLength={2000}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Add context, acceptance criteria, or notes…"
-          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-hidden"
+          placeholder="Technical scope, acceptance criteria, or notes…"
+          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 focus:outline-hidden"
         />
         {errors.description ? (
           <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
@@ -202,12 +210,12 @@ function TaskFormBody({
         ) : null}
       </div>
 
-      {/* Priority & Due Date */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Priority & Due Date Grid */}
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 sm:grid-cols-2">
         <div>
           <label
             htmlFor="task-priority"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-xs font-semibold text-slate-700"
           >
             Priority
           </label>
@@ -216,7 +224,7 @@ function TaskFormBody({
             name="priority"
             value={priority}
             onChange={(e) => setPriority(e.target.value as TaskPriority)}
-            className="mt-1.5 min-h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-hidden"
+            className="mt-1.5 min-h-[38px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 transition-colors focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 focus:outline-hidden"
           >
             <option value="Low">Low</option>
             <option value="Medium">Medium</option>
@@ -228,7 +236,7 @@ function TaskFormBody({
           <div className="flex items-center justify-between">
             <label
               htmlFor="task-due-date"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-xs font-semibold text-slate-700"
             >
               Due Date{' '}
               <span className="font-normal text-slate-400">(Optional)</span>
@@ -249,8 +257,31 @@ function TaskFormBody({
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-hidden"
+            className="font-mono-data mt-1.5 min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 transition-colors focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 focus:outline-hidden"
           />
+
+          {/* Quick Schedule Preset Chips */}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {[
+              { label: 'Today', iso: todayIso },
+              { label: 'Tomorrow', iso: tomorrowIso },
+              { label: '+7d', iso: nextWeekIso },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => setDueDate(preset.iso)}
+                className={`cursor-pointer rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                  dueDate === preset.iso
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
           {errors.dueDate ? (
             <p
               role="alert"
@@ -267,7 +298,7 @@ function TaskFormBody({
         <div>
           <label
             htmlFor="task-status"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-xs font-semibold text-slate-700"
           >
             Status
           </label>
@@ -276,7 +307,7 @@ function TaskFormBody({
             name="status"
             value={completed ? 'completed' : 'active'}
             onChange={(e) => setCompleted(e.target.value === 'completed')}
-            className="mt-1.5 min-h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-hidden"
+            className="mt-1.5 min-h-[38px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 transition-colors focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 focus:outline-hidden"
           >
             <option value="active">Active</option>
             <option value="completed">Completed</option>
@@ -285,7 +316,7 @@ function TaskFormBody({
       ) : null}
 
       {/* Actions */}
-      <div className="flex flex-col-reverse justify-end gap-2.5 border-t border-slate-100 pt-4 sm:flex-row">
+      <div className="flex flex-col-reverse justify-end gap-2 border-t border-slate-100 pt-4 sm:flex-row">
         <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
           Cancel
         </Button>
@@ -301,6 +332,7 @@ export function TaskFormModal({
   isOpen,
   onClose,
   editingTask,
+  defaultPriority = 'Medium',
   onCreate,
   onUpdate,
 }: TaskFormModalProps) {
@@ -313,14 +345,19 @@ export function TaskFormModal({
       title={isEditMode ? 'Edit Task' : 'Add New Task'}
       description={
         isEditMode
-          ? 'Update task details, deadline, priority, or completion status.'
-          : 'Define the title, priority, and target date for your new task.'
+          ? 'Modify task parameters, schedule, priority, or state.'
+          : 'Specify the deliverable title, priority tier, and target date.'
       }
     >
       {isOpen ? (
         <TaskFormBody
-          key={editingTask ? `edit-${editingTask.id}` : 'create-new'}
+          key={
+            editingTask
+              ? `edit-${editingTask.id}`
+              : `create-${defaultPriority}`
+          }
           editingTask={editingTask}
+          defaultPriority={defaultPriority}
           onClose={onClose}
           onCreate={onCreate}
           onUpdate={onUpdate}

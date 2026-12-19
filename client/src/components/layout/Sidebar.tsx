@@ -1,17 +1,23 @@
 import {
   AlertCircle,
   CheckCircle2,
-  CheckSquare,
   Clock,
   Flame,
-  LayoutDashboard,
+  Layers,
   X,
 } from 'lucide-react';
-import { DashboardStats, SidebarView } from '../../types/task';
+import {
+  DashboardStats,
+  SidebarView,
+  TaskPriority,
+  TaskPriorityFilter,
+} from '../../types/task';
 
 interface SidebarProps {
   activeView: SidebarView;
   onSelectView: (view: SidebarView) => void;
+  priorityFilter: TaskPriorityFilter;
+  onQuickFilterPriority: (priority: TaskPriority) => void;
   stats: DashboardStats;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
@@ -20,6 +26,8 @@ interface SidebarProps {
 export function Sidebar({
   activeView,
   onSelectView,
+  priorityFilter,
+  onQuickFilterPriority,
   stats,
   isOpenMobile,
   onCloseMobile,
@@ -28,18 +36,18 @@ export function Sidebar({
     id: SidebarView;
     label: string;
     count: number;
-    icon: typeof LayoutDashboard;
+    icon: typeof Layers;
     badgeTone?: 'default' | 'alert';
   }> = [
     {
       id: 'all',
       label: 'All Tasks',
       count: stats.total,
-      icon: LayoutDashboard,
+      icon: Layers,
     },
     {
       id: 'active',
-      label: 'Active Tasks',
+      label: 'Active Queue',
       count: stats.active,
       icon: Clock,
     },
@@ -64,8 +72,35 @@ export function Sidebar({
     },
   ];
 
+  const priorityRows: Array<{
+    priority: TaskPriority;
+    count: number;
+    barClass: string;
+  }> = [
+    {
+      priority: 'High',
+      count: stats.highPriorityActive,
+      barClass: 'bg-rose-500',
+    },
+    {
+      priority: 'Medium',
+      count: stats.mediumPriorityActive,
+      barClass: 'bg-amber-400',
+    },
+    {
+      priority: 'Low',
+      count: stats.lowPriorityActive,
+      barClass: 'bg-sky-400',
+    },
+  ];
+
   const handleSelect = (view: SidebarView) => {
     onSelectView(view);
+    onCloseMobile();
+  };
+
+  const handlePriorityClick = (priority: TaskPriority) => {
+    onQuickFilterPriority(priority);
     onCloseMobile();
   };
 
@@ -75,22 +110,35 @@ export function Sidebar({
   );
 
   const renderSidebarContent = (isMobileDrawer: boolean) => (
-    <div className="flex h-full flex-col border-r border-slate-800/90 bg-slate-950 text-slate-300">
-      {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs ring-1 ring-white/15">
-            <CheckSquare className="h-4 w-4" aria-hidden="true" />
+    <div className="flex h-full flex-col border-r border-slate-800 bg-slate-950 text-slate-300">
+      {/* Architectural Brand Block */}
+      <div className="flex h-14 items-center justify-between border-b border-slate-800/90 px-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-indigo-400/30 bg-indigo-600 text-white shadow-2xs">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              className="h-3.5 w-3.5"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.5 4.5H13.5M2.5 8H9.5M2.5 11.5H6.5M10.5 10.5L12 12L14.5 9"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
-          <div className="leading-tight">
+          <div className="flex items-baseline gap-2">
             <span
               translate="no"
-              className="block text-[15px] font-bold tracking-tight text-white"
+              className="text-sm font-bold tracking-tight text-white"
             >
               TaskFlow
             </span>
-            <span className="block text-xs text-slate-400">
-              Smart Task Management
+            <span className="font-mono-data rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+              Workspace
             </span>
           </div>
         </div>
@@ -100,79 +148,128 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden lg:hidden"
+            className="cursor-pointer rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden lg:hidden"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
-      {/* Navigation Links */}
-      <nav
-        aria-label="Workspace views"
-        className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-5"
-      >
-        <p className="mb-2.5 px-3 text-xs font-medium text-slate-500">Views</p>
+      {/* Navigation & Priority Matrix */}
+      <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 py-4">
+        <nav aria-label="Workspace views" className="space-y-0.5">
+          <p className="mb-2 px-2.5 text-xs font-medium text-slate-500">
+            Views
+          </p>
 
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeView === item.id;
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeView === item.id;
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSelect(item.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`relative flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden ${
-                isActive
-                  ? 'bg-slate-800/95 text-white ring-1 ring-white/10'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
-              }`}
-            >
-              {isActive ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-r bg-indigo-400"
-                />
-              ) : null}
-
-              <span className="flex items-center gap-2.5">
-                <Icon
-                  className={`h-4 w-4 ${
-                    isActive
-                      ? 'text-indigo-400'
-                      : item.badgeTone === 'alert'
-                        ? 'text-rose-400'
-                        : 'text-slate-500'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{item.label}</span>
-              </span>
-
-              <span
-                className={`inline-flex min-w-[22px] items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ${
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelect(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden ${
                   isActive
-                    ? 'bg-indigo-500/20 text-indigo-300'
-                    : item.badgeTone === 'alert'
-                      ? 'bg-rose-500/15 text-rose-300'
-                      : 'bg-slate-900 text-slate-500'
+                    ? 'bg-slate-800/90 text-white ring-1 ring-slate-700/80'
+                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
                 }`}
               >
-                {item.count}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+                {isActive ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-indigo-400"
+                  />
+                ) : null}
 
-      {/* Completion Progress & Keyboard Hints */}
-      <div className="space-y-3 border-t border-slate-800/80 p-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3.5">
-          <div className="flex items-center justify-between text-xs font-medium">
-            <span className="text-slate-300">Completion Rate</span>
-            <span className="font-semibold text-indigo-400 tabular-nums">
+                <span className="flex items-center gap-2.5">
+                  <Icon
+                    className={`h-4 w-4 ${
+                      isActive
+                        ? 'text-indigo-400'
+                        : item.badgeTone === 'alert'
+                          ? 'text-rose-400'
+                          : 'text-slate-500'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </span>
+
+                <span
+                  className={`font-mono-data inline-flex min-w-[24px] items-center justify-center rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                    isActive
+                      ? 'bg-slate-950/80 text-indigo-300'
+                      : item.badgeTone === 'alert'
+                        ? 'bg-rose-500/15 text-rose-300'
+                        : 'text-slate-500'
+                  }`}
+                >
+                  {item.count}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Structural Active Priority Breakdown */}
+        <div className="border-t border-slate-800/80 pt-4">
+          <div className="mb-2.5 flex items-center justify-between px-2.5">
+            <span className="text-xs font-medium text-slate-500">
+              Active by Priority
+            </span>
+            <span className="font-mono-data text-[11px] text-slate-500">
+              {stats.active} open
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            {priorityRows.map((row) => {
+              const ratio =
+                stats.active === 0
+                  ? 0
+                  : Math.min(1, Math.max(0, row.count / stats.active));
+              const isSelected = priorityFilter === row.priority;
+
+              return (
+                <button
+                  key={row.priority}
+                  type="button"
+                  onClick={() => handlePriorityClick(row.priority)}
+                  className={`group flex w-full cursor-pointer flex-col gap-1.5 rounded-md px-2.5 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-hidden ${
+                    isSelected
+                      ? 'bg-slate-800/70 text-white'
+                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between text-xs">
+                    <span className="font-medium">{row.priority}</span>
+                    <span className="font-mono-data text-[11px] text-slate-400">
+                      {row.count}
+                    </span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${row.barClass}`}
+                      style={{ transform: `scaleX(${ratio})` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Execution Meter & Shortcuts Footer */}
+      <div className="space-y-3 border-t border-slate-800/90 bg-slate-950 p-3.5">
+        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-slate-300">Queue Progress</span>
+            <span className="font-mono-data font-semibold text-indigo-400">
               {stats.completionPercentage}%
             </span>
           </div>
@@ -183,7 +280,7 @@ export function Sidebar({
             aria-valuenow={stats.completionPercentage}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800"
+            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800"
           >
             <div
               className="h-full w-full origin-left rounded-full bg-indigo-500 transition-transform duration-300"
@@ -191,21 +288,23 @@ export function Sidebar({
             />
           </div>
 
-          <p className="mt-2 text-xs text-slate-400 tabular-nums">
-            {stats.completed} of {stats.total}{' '}
-            {stats.total === 1 ? 'task' : 'tasks'} done
-          </p>
+          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Completed ratio</span>
+            <span className="font-mono-data text-slate-300">
+              {stats.completed}/{stats.total}
+            </span>
+          </div>
         </div>
 
         <div className="hidden items-center justify-between px-1 text-[11px] text-slate-500 lg:flex">
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-slate-400">
+            <kbd className="font-mono-data rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-400">
               N
             </kbd>
             New task
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-slate-400">
+            <kbd className="font-mono-data rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-400">
               /
             </kbd>
             Search
@@ -217,12 +316,10 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:z-30 lg:flex lg:w-64 lg:flex-col">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:z-30 lg:flex lg:w-60 lg:flex-col">
         {renderSidebarContent(false)}
       </aside>
 
-      {/* Mobile & Tablet Collapsible Drawer */}
       {isOpenMobile ? (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div

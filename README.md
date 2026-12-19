@@ -53,17 +53,17 @@ TaskFlow memisahkan tanggung jawab antara sisi klien (*frontend*) dan sisi pelad
 
 ## 3. Tangkapan Layar Antarmuka
 
-| Tampilan Dashboard Desktop | Form Tambah Tugas |
+| Tampilan Structural Ledger (Desktop) | Tampilan Structural Priority Board |
 | :---: | :---: |
-| ![Dashboard Desktop](./screenshots/01-dashboard-desktop.png) | ![Form Tambah Tugas](./screenshots/02-add-task-modal.png) |
+| ![Dashboard Ledger](./screenshots/01-dashboard-desktop.png) | ![Priority Board](./screenshots/07-board-view.png) |
 
-| Form Edit Tugas | Dialog Konfirmasi Hapus |
+| Form Tambah Tugas & Preset Jadwal | Form Edit Tugas |
 | :---: | :---: |
-| ![Form Edit Tugas](./screenshots/03-edit-task-modal.png) | ![Konfirmasi Hapus](./screenshots/04-delete-confirmation.png) |
+| ![Form Tambah Tugas](./screenshots/02-add-task-modal.png) | ![Form Edit Tugas](./screenshots/03-edit-task-modal.png) |
 
-| Tampilan Responsif Mobile | Tampilan Empty State |
+| Dialog Konfirmasi Hapus | Tampilan Responsif Mobile & Empty State |
 | :---: | :---: |
-| ![Tampilan Mobile](./screenshots/05-mobile-responsive.png) | ![Empty State](./screenshots/06-empty-state.png) |
+| ![Konfirmasi Hapus](./screenshots/04-delete-confirmation.png) | ![Tampilan Mobile](./screenshots/05-mobile-responsive.png) |
 
 ---
 

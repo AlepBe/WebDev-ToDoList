@@ -6,6 +6,8 @@ export type TaskPriorityFilter = 'All' | TaskPriority;
 
 export type TaskSortOption = 'newest' | 'oldest' | 'dueDate';
 
+export type WorkspaceDisplayMode = 'ledger' | 'board';
+
 export type SidebarView =
   | 'all'
   | 'active'
@@ -44,7 +46,10 @@ export interface DashboardStats {
   active: number;
   completed: number;
   overdue: number;
+  onTrackActive: number;
   highPriorityActive: number;
+  mediumPriorityActive: number;
+  lowPriorityActive: number;
   completionPercentage: number;
 }
 

@@ -329,4 +329,27 @@ describe('TaskFlow Frontend Application', () => {
     ).toBeInTheDocument();
     expect(mockedApi.getTasks).toHaveBeenCalledTimes(2);
   });
+
+  it('switches cleanly between Ledger and Board structural views', async () => {
+    const user = userEvent.setup();
+    mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
+
+    render(<App />);
+    await screen.findByText('Implement Express REST API');
+
+    const layoutGroup = screen.getByRole('group', { name: /display layout/i });
+    await user.click(
+      within(layoutGroup).getByRole('button', { name: /board/i })
+    );
+
+    expect(
+      screen.getByLabelText('Task priority board')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Implement Express REST API')).toBeInTheDocument();
+
+    await user.click(
+      within(layoutGroup).getByRole('button', { name: /ledger/i })
+    );
+    expect(screen.getByLabelText('Task list')).toBeInTheDocument();
+  });
 });

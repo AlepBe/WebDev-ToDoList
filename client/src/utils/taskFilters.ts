@@ -15,6 +15,8 @@ export function computeDashboardStats(
   let completed = 0;
   let overdue = 0;
   let highPriorityActive = 0;
+  let mediumPriorityActive = 0;
+  let lowPriorityActive = 0;
 
   for (const task of tasks) {
     if (task.completed) {
@@ -25,11 +27,16 @@ export function computeDashboardStats(
       }
       if (task.priority === 'High') {
         highPriorityActive += 1;
+      } else if (task.priority === 'Medium') {
+        mediumPriorityActive += 1;
+      } else {
+        lowPriorityActive += 1;
       }
     }
   }
 
   const active = total - completed;
+  const onTrackActive = Math.max(0, active - overdue);
   const completionPercentage =
     total === 0 ? 0 : Math.round((completed / total) * 100);
 
@@ -38,7 +45,10 @@ export function computeDashboardStats(
     active,
     completed,
     overdue,
+    onTrackActive,
     highPriorityActive,
+    mediumPriorityActive,
+    lowPriorityActive,
     completionPercentage,
   };
 }
@@ -83,7 +93,10 @@ export function filterAndSortTasks(
       const matchesDesc = task.description
         .toLowerCase()
         .includes(normalizedQuery);
-      if (!matchesTitle && !matchesDesc) {
+      const matchesCode = `tf-${String(task.id).padStart(2, '0')}`.includes(
+        normalizedQuery
+      );
+      if (!matchesTitle && !matchesDesc && !matchesCode) {
         return false;
       }
     }
@@ -107,7 +120,6 @@ export function filterAndSortTasks(
       return dateCompare !== 0 ? dateCompare : b.id - a.id;
     }
 
-    // Default: newest first
     const timeDiff =
       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     return timeDiff !== 0 ? timeDiff : b.id - a.id;
