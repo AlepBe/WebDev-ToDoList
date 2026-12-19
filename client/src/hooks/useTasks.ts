@@ -40,7 +40,7 @@ export function useTasks({ onNotify }: UseTasksOptions = {}) {
       try {
         const created = await taskApi.createTask(payload);
         setTasks((prev) => [created, ...prev]);
-        onNotify?.('success', 'Task created', `"${created.title}" was added.`);
+        onNotify?.('success', 'Task created', `“${created.title}” was added.`);
         return created;
       } catch (err) {
         const message =
@@ -59,7 +59,7 @@ export function useTasks({ onNotify }: UseTasksOptions = {}) {
         setTasks((prev) =>
           prev.map((item) => (item.id === id ? updated : item))
         );
-        onNotify?.('success', 'Task updated', `"${updated.title}" was saved.`);
+        onNotify?.('success', 'Task updated', `“${updated.title}” was saved.`);
         return updated;
       } catch (err) {
         const message =
@@ -83,7 +83,7 @@ export function useTasks({ onNotify }: UseTasksOptions = {}) {
         onNotify?.(
           'success',
           updated.completed ? 'Task completed' : 'Task reactivated',
-          `"${updated.title}" marked as ${updated.completed ? 'completed' : 'active'}.`
+          `“${updated.title}” marked as ${updated.completed ? 'completed' : 'active'}.`
         );
         return updated;
       } catch (err) {
@@ -101,7 +101,7 @@ export function useTasks({ onNotify }: UseTasksOptions = {}) {
       try {
         await taskApi.deleteTask(task.id);
         setTasks((prev) => prev.filter((item) => item.id !== task.id));
-        onNotify?.('success', 'Task deleted', `"${task.title}" was removed.`);
+        onNotify?.('success', 'Task deleted', `“${task.title}” was removed.`);
       } catch (err) {
         const message =
           err instanceof Error ? err.message : 'Failed to delete task';

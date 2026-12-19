@@ -40,25 +40,22 @@ export function TaskList({
       <div
         role="status"
         aria-label="Loading tasks"
-        className="space-y-3"
+        className="divide-y divide-slate-100"
       >
-        <p className="sr-only">Loading tasks...</p>
+        <p className="sr-only">Loading tasks…</p>
         {[1, 2, 3].map((placeholder) => (
-          <div
-            key={placeholder}
-            className="animate-pulse rounded-xl border border-slate-200 bg-white p-5"
-          >
+          <div key={placeholder} className="animate-pulse px-5 py-4">
             <div className="flex items-start gap-3.5">
-              <div className="h-5 w-5 rounded-md bg-slate-200" />
-              <div className="flex-1 space-y-3">
+              <div className="mt-0.5 h-5 w-5 rounded-full bg-slate-200" />
+              <div className="flex-1 space-y-2.5">
                 <div className="flex items-center justify-between gap-4">
                   <div className="h-4 w-1/3 rounded bg-slate-200" />
-                  <div className="flex gap-2">
-                    <div className="h-5 w-16 rounded-full bg-slate-200" />
-                    <div className="h-5 w-16 rounded-full bg-slate-200" />
+                  <div className="flex gap-1.5">
+                    <div className="h-5 w-14 rounded-md bg-slate-100" />
+                    <div className="h-5 w-16 rounded-md bg-slate-100" />
                   </div>
                 </div>
-                <div className="h-3 w-2/3 rounded bg-slate-100" />
+                <div className="h-3 w-3/5 rounded bg-slate-100" />
                 <div className="h-3 w-1/4 rounded bg-slate-100" />
               </div>
             </div>
@@ -71,24 +68,21 @@ export function TaskList({
   // 2. API Error State
   if (error) {
     return (
-      <div
-        role="alert"
-        className="rounded-xl border border-rose-200 bg-white p-8 text-center shadow-xs"
-      >
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
-          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+      <div role="alert" className="px-6 py-12 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-600/15 ring-inset">
+          <AlertTriangle className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-slate-900">
+        <h2 className="mt-4 text-base font-semibold text-balance text-slate-900">
           Unable to load tasks
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-pretty text-slate-600">
           {error}
         </p>
         <div className="mt-5 flex justify-center">
           <Button
             variant="primary"
             onClick={onRetry}
-            leftIcon={<RefreshCw className="h-4 w-4" />}
+            leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
           >
             Try Again
           </Button>
@@ -100,22 +94,22 @@ export function TaskList({
   // 3. Empty Task List State (Zero tasks in database)
   if (totalCount === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-2xs">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
-          <ClipboardList className="h-6 w-6" aria-hidden="true" />
+      <div className="px-6 py-14 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-600/15 ring-inset">
+          <ClipboardList className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-slate-900">
+        <h2 className="mt-4 text-base font-semibold text-balance text-slate-900">
           No tasks yet
         </h2>
-        <p className="mx-auto mt-1.5 max-w-sm text-sm text-slate-500">
-          Get started by creating your first task. Set priorities and due dates
-          to stay organized.
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-pretty text-slate-500">
+          Create your first task with a priority and optional due date to begin
+          tracking progress.
         </p>
         <div className="mt-6 flex justify-center">
           <Button
             variant="primary"
             onClick={onOpenAddModal}
-            leftIcon={<Plus className="h-4 w-4" />}
+            leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
           >
             Create First Task
           </Button>
@@ -127,16 +121,16 @@ export function TaskList({
   // 4. No Search / Filter Results State
   if (tasks.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center shadow-2xs">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-          <SearchX className="h-6 w-6" aria-hidden="true" />
+      <div className="px-6 py-14 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-500 ring-1 ring-slate-500/15 ring-inset">
+          <SearchX className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-slate-900">
+        <h2 className="mt-4 text-base font-semibold text-balance text-slate-900">
           No matching tasks found
         </h2>
-        <p className="mx-auto mt-1.5 max-w-sm text-sm text-slate-500">
-          No tasks match your current search or filter criteria. Try adjusting
-          your keywords or resetting filters.
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-pretty text-slate-500">
+          No tasks match the active search keywords or filters. Reset filters to
+          view all workspace tasks.
         </p>
         <div className="mt-5 flex justify-center">
           <Button variant="secondary" onClick={onResetFilters}>
@@ -149,16 +143,17 @@ export function TaskList({
 
   // 5. Populated Task List
   return (
-    <section aria-label="Task list" className="space-y-3">
-      <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-medium text-slate-500">
-          Showing <span className="font-semibold text-slate-700">{tasks.length}</span>{' '}
-          of <span className="font-semibold text-slate-700">{totalCount}</span>{' '}
+    <div aria-label="Task list">
+      <div className="flex items-center justify-between border-b border-slate-100 bg-white px-4 py-2.5 sm:px-5">
+        <p className="text-xs font-medium text-slate-500 tabular-nums">
+          Showing{' '}
+          <span className="font-semibold text-slate-800">{tasks.length}</span>{' '}
+          of <span className="font-semibold text-slate-800">{totalCount}</span>{' '}
           {totalCount === 1 ? 'task' : 'tasks'}
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-slate-100">
         {tasks.map((task) => (
           <TaskItem
             key={task.id}
@@ -169,6 +164,6 @@ export function TaskList({
           />
         ))}
       </div>
-    </section>
+    </div>
   );
 }
