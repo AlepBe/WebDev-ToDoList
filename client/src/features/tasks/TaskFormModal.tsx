@@ -1,0 +1,323 @@
+import { FormEvent, useState } from 'react';
+import { Button } from '../../components/ui/Button';
+import { Modal } from '../../components/ui/Modal';
+import {
+  CreateTaskPayload,
+  Task,
+  TaskPriority,
+  UpdateTaskPayload,
+} from '../../types/task';
+
+interface TaskFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  editingTask: Task | null;
+  onCreate: (payload: CreateTaskPayload) => Promise<Task>;
+  onUpdate: (id: number, payload: UpdateTaskPayload) => Promise<Task>;
+}
+
+interface FormErrors {
+  title?: string;
+  description?: string;
+  dueDate?: string;
+  submit?: string;
+}
+
+interface TaskFormBodyProps {
+  editingTask: Task | null;
+  onClose: () => void;
+  onCreate: (payload: CreateTaskPayload) => Promise<Task>;
+  onUpdate: (id: number, payload: UpdateTaskPayload) => Promise<Task>;
+}
+
+function TaskFormBody({
+  editingTask,
+  onClose,
+  onCreate,
+  onUpdate,
+}: TaskFormBodyProps) {
+  const isEditMode = editingTask !== null;
+
+  const [title, setTitle] = useState(editingTask?.title ?? '');
+  const [description, setDescription] = useState(editingTask?.description ?? '');
+  const [priority, setPriority] = useState<TaskPriority>(
+    editingTask?.priority ?? 'Medium'
+  );
+  const [dueDate, setDueDate] = useState(editingTask?.dueDate ?? '');
+  const [completed, setCompleted] = useState(editingTask?.completed ?? false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validate = (): FormErrors => {
+    const nextErrors: FormErrors = {};
+    const trimmedTitle = title.trim();
+
+    if (!trimmedTitle) {
+      nextErrors.title = 'Task title is required.';
+    } else if (trimmedTitle.length > 200) {
+      nextErrors.title = 'Task title must be 200 characters or fewer.';
+    }
+
+    if (description.trim().length > 2000) {
+      nextErrors.description = 'Description must be 2000 characters or fewer.';
+    }
+
+    if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+      nextErrors.dueDate = 'Please select a valid date (YYYY-MM-DD).';
+    }
+
+    return nextErrors;
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+
+    try {
+      if (isEditMode && editingTask) {
+        await onUpdate(editingTask.id, {
+          title: title.trim(),
+          description: description.trim(),
+          priority,
+          dueDate: dueDate ? dueDate : null,
+          completed,
+        });
+      } else {
+        await onCreate({
+          title: title.trim(),
+          description: description.trim(),
+          priority,
+          dueDate: dueDate ? dueDate : null,
+        });
+      }
+      onClose();
+    } catch (err) {
+      setErrors({
+        submit:
+          err instanceof Error
+            ? err.message
+            : 'Unable to save task. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {errors.submit && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+        >
+          {errors.submit}
+        </div>
+      )}
+
+      {/* Title */}
+      <div>
+        <label
+          htmlFor="task-title"
+          className="block text-sm font-medium text-slate-700"
+        >
+          Task Title <span className="text-rose-500">*</span>
+        </label>
+        <input
+          id="task-title"
+          name="title"
+          type="text"
+          required
+          maxLength={200}
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (errors.title) {
+              setErrors((prev) => ({ ...prev, title: undefined }));
+            }
+          }}
+          placeholder="e.g., Prepare sprint review presentation"
+          aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? 'task-title-error' : undefined}
+          className={`mt-1.5 min-h-[42px] w-full rounded-lg border px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-hidden ${
+            errors.title
+              ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
+              : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+          }`}
+        />
+        {errors.title && (
+          <p
+            id="task-title-error"
+            role="alert"
+            className="mt-1.5 text-xs font-medium text-rose-600"
+          >
+            {errors.title}
+          </p>
+        )}
+      </div>
+
+      {/* Description */}
+      <div>
+        <div className="flex items-center justify-between">
+          <label
+            htmlFor="task-description"
+            className="block text-sm font-medium text-slate-700"
+          >
+            Description{' '}
+            <span className="font-normal text-slate-400">(Optional)</span>
+          </label>
+          <span className="text-xs text-slate-400">
+            {description.length}/2000
+          </span>
+        </div>
+        <textarea
+          id="task-description"
+          name="description"
+          rows={3}
+          maxLength={2000}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Add context, acceptance criteria, or notes..."
+          className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-hidden"
+        />
+        {errors.description && (
+          <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+            {errors.description}
+          </p>
+        )}
+      </div>
+
+      {/* Priority & Due Date */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="task-priority"
+            className="block text-sm font-medium text-slate-700"
+          >
+            Priority
+          </label>
+          <select
+            id="task-priority"
+            name="priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as TaskPriority)}
+            className="mt-1.5 min-h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-hidden"
+          >
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="task-due-date"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Due Date{' '}
+              <span className="font-normal text-slate-400">(Optional)</span>
+            </label>
+            {dueDate && (
+              <button
+                type="button"
+                onClick={() => setDueDate('')}
+                className="cursor-pointer text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <input
+            id="task-due-date"
+            name="dueDate"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-hidden"
+          />
+          {errors.dueDate && (
+            <p
+              role="alert"
+              className="mt-1.5 text-xs font-medium text-rose-600"
+            >
+              {errors.dueDate}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Status selector in Edit Mode */}
+      {isEditMode && (
+        <div>
+          <label
+            htmlFor="task-status"
+            className="block text-sm font-medium text-slate-700"
+          >
+            Status
+          </label>
+          <select
+            id="task-status"
+            name="status"
+            value={completed ? 'completed' : 'active'}
+            onChange={(e) => setCompleted(e.target.value === 'completed')}
+            className="mt-1.5 min-h-[42px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-hidden"
+          >
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="flex flex-col-reverse justify-end gap-2.5 border-t border-slate-100 pt-4 sm:flex-row">
+        <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary" isLoading={isSubmitting}>
+          {isEditMode ? 'Save Changes' : 'Create Task'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function TaskFormModal({
+  isOpen,
+  onClose,
+  editingTask,
+  onCreate,
+  onUpdate,
+}: TaskFormModalProps) {
+  const isEditMode = editingTask !== null;
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isEditMode ? 'Edit Task' : 'Add New Task'}
+      description={
+        isEditMode
+          ? 'Update task details, deadline, priority, or completion status.'
+          : 'Fill in the details below to add a new task to your workspace.'
+      }
+    >
+      {isOpen && (
+        <TaskFormBody
+          key={editingTask ? `edit-${editingTask.id}` : 'create-new'}
+          editingTask={editingTask}
+          onClose={onClose}
+          onCreate={onCreate}
+          onUpdate={onUpdate}
+        />
+      )}
+    </Modal>
+  );
+}
