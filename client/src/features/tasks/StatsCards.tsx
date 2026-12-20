@@ -63,7 +63,7 @@ export function StatsCards({
   return (
     <section
       aria-label="Task statistics"
-      className="tf-glass-card flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-white/80 px-3.5 py-2 shadow-[0_8px_24px_-12px_rgba(31,20,56,0.06)]"
+      className="tf-glass-card tf-shadow-strip flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-white/80 px-3.5 py-2"
     >
       <div className="flex flex-wrap items-center gap-1.5">
         {items.map((item) => (
@@ -74,7 +74,7 @@ export function StatsCards({
             aria-pressed={item.active}
             className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden ${
               item.active
-                ? 'bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,0.06)]'
+                ? 'bg-white text-black tf-shadow-pill-sm'
                 : 'text-neutral-600 hover:bg-white/60 hover:text-black'
             }`}
           >

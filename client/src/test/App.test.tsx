@@ -391,4 +391,154 @@ describe('TaskFlow Frontend Application', () => {
     await user.click(within(layoutGroup).getByRole('button', { name: /list/i }));
     expect(screen.getByLabelText('Task list')).toBeInTheDocument();
   });
+
+  it('clears all completed tasks after confirmation and updates dashboard stats', async () => {
+    const user = userEvent.setup();
+    mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
+    mockedApi.clearCompletedTasks.mockResolvedValueOnce({ deletedCount: 1 });
+
+    render(<App />);
+    await screen.findByText('Configure Tailwind CSS styling');
+
+    await user.click(
+      screen.getByRole('button', { name: /clear completed \(1\)/i })
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('heading', { name: 'Clear Completed Tasks' })
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(dialog).getByRole('button', { name: /^clear completed$/i })
+    );
+
+    expect(mockedApi.clearCompletedTasks).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText('Configure Tailwind CSS styling')
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId('stat-total')).toHaveTextContent('1');
+      expect(screen.getByTestId('stat-completed')).toHaveTextContent('0');
+    });
+  });
+
+  it('changes task workflow status via the row contextual action menu', async () => {
+    const user = userEvent.setup();
+    mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
+    mockedApi.updateTask.mockResolvedValueOnce({
+      ...SAMPLE_TASKS[0],
+      status: 'on_review',
+      completed: false,
+      updatedAt: '2026-12-20T03:00:00.000Z',
+    });
+
+    render(<App />);
+    await screen.findByText('Implement Express REST API');
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /more actions for "implement express rest api"/i,
+      })
+    );
+
+    const menu = screen.getByRole('menu');
+    await user.click(within(menu).getByRole('menuitem', { name: /on review/i }));
+
+    expect(mockedApi.updateTask).toHaveBeenCalledWith(1, {
+      status: 'on_review',
+    });
+
+    await waitFor(() => {
+      const reviewSection = screen.getByRole('region', {
+        name: /on review tasks/i,
+      });
+      expect(
+        within(reviewSection).getByText('Implement Express REST API')
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('filters tasks by category after opening filter settings', async () => {
+    const user = userEvent.setup();
+    mockedApi.getTasks.mockResolvedValueOnce(SAMPLE_TASKS);
+
+    render(<App />);
+    await screen.findByText('Implement Express REST API');
+
+    await user.click(
+      screen.getByRole('button', { name: /toggle filter and sort settings/i })
+    );
+
+    const categorySelect = screen.getByLabelText(/filter by category/i);
+    await user.selectOptions(categorySelect, 'Backend');
+
+    expect(screen.getByText('Implement Express REST API')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Configure Tailwind CSS styling')
+    ).not.toBeInTheDocument();
+
+    await user.selectOptions(categorySelect, 'Design');
+    expect(
+      screen.queryByText('Implement Express REST API')
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Configure Tailwind CSS styling')
+    ).toBeInTheDocument();
+  });
+
+  it('supports sidebar navigation across Calendar, Task Management, Notifications, and Home', async () => {
+    const user = userEvent.setup();
+    const tasksWithOverdue: Task[] = [
+      ...SAMPLE_TASKS,
+      {
+        id: 3,
+        title: 'Past deadline audit',
+        description: 'Review overdue database task',
+        category: 'Backend',
+        priority: 'High',
+        status: 'in_progress',
+        dueDate: '2025-01-10',
+        completed: false,
+        createdAt: '2026-12-19T00:30:00.000Z',
+        updatedAt: '2026-12-19T00:30:00.000Z',
+      },
+    ];
+    mockedApi.getTasks.mockResolvedValueOnce(tasksWithOverdue);
+
+    render(<App />);
+    await screen.findByText('Past deadline audit');
+
+    const nav = screen.getByRole('navigation', { name: /primary navigation/i });
+
+    // Calendar switches to Timeline view
+    await user.click(within(nav).getByRole('button', { name: /^calendar$/i }));
+    expect(screen.getByLabelText('Task timeline view')).toBeInTheDocument();
+
+    // Notifications focuses overdue active tasks
+    await user.click(
+      within(nav).getByRole('button', { name: /^notifications$/i })
+    );
+    expect(screen.getByLabelText('Task list')).toBeInTheDocument();
+    expect(screen.getByText('Past deadline audit')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Configure Tailwind CSS styling')
+    ).not.toBeInTheDocument();
+
+    // Task Management shows active tasks list
+    await user.click(
+      within(nav).getByRole('button', { name: /^task management$/i })
+    );
+    expect(screen.getByText('Implement Express REST API')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Configure Tailwind CSS styling')
+    ).not.toBeInTheDocument();
+
+    // Home restores full project view
+    await user.click(within(nav).getByRole('button', { name: /^home$/i }));
+    expect(
+      screen.getByText('Configure Tailwind CSS styling')
+    ).toBeInTheDocument();
+  });
 });

@@ -60,7 +60,7 @@ export function Sidebar({
   };
 
   const renderRailContent = (expanded: boolean, isMobileDrawer: boolean) => (
-    <div className="tf-sidebar-surface flex h-full flex-col items-center justify-between rounded-[28px] border border-white/80 px-3 py-5 shadow-[0_14px_40px_-14px_rgba(31,20,56,0.08)]">
+    <div className="tf-sidebar-surface tf-shadow-sidebar flex h-full flex-col items-center justify-between rounded-[28px] border border-white/80 px-3 py-5">
       {/* Top section: Avatar + Navigation */}
       <div className="flex w-full flex-col items-center gap-6">
         {/* User Profile Avatar */}
@@ -131,8 +131,8 @@ export function Sidebar({
                     : 'h-11 w-11 justify-center rounded-full'
                 } ${
                   isActive
-                    ? 'bg-tf-coral text-white shadow-[0_10px_22px_-6px_rgba(246,123,86,0.65)]'
-                    : 'bg-white/95 text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.12)] hover:bg-white hover:text-tf-coral'
+                    ? 'bg-tf-coral text-white tf-shadow-coral'
+                    : 'bg-white/95 text-black tf-shadow-pill hover:bg-white hover:text-tf-coral'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -179,7 +179,7 @@ export function Sidebar({
           onClick={onToggleExpandDesktop}
           aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
           title={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
-          className="mt-6 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.14)] transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
+          className="tf-shadow-pill mt-6 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-black transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
         >
           {expanded ? (
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />

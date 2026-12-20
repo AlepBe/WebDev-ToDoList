@@ -48,11 +48,11 @@ export function TaskBoardView({
           <section
             key={columnStatus}
             aria-label={`${label} column`}
-            className="tf-glass-card flex flex-col rounded-[24px] border border-white/80 p-3.5 shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]"
+            className="tf-glass-card tf-shadow-card flex flex-col rounded-[24px] border border-white/80 p-3.5"
           >
             {/* Column Header */}
             <div className="flex items-center justify-between gap-2 pb-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+              <div className="tf-shadow-pill-sm inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5">
                 <span className="text-sm font-semibold text-black">{label}</span>
                 <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-tf-coral px-1.5 text-[11px] font-semibold text-white tabular-nums">
                   {columnTasks.length}
@@ -86,7 +86,7 @@ export function TaskBoardView({
                     <article
                       key={task.id}
                       aria-label={task.title}
-                      className="rounded-[18px] border border-white bg-white/95 p-3.5 shadow-[0_6px_20px_-8px_rgba(31,20,56,0.08)] transition-colors hover:bg-white"
+                      className="tf-shadow-pill rounded-[18px] border border-white bg-white/95 p-3.5 transition-colors hover:bg-white"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <CategoryBadge category={category} />

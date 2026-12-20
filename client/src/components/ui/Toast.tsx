@@ -25,7 +25,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
           <div
             key={toast.id}
             role={isError ? 'alert' : 'status'}
-            className="tf-animate-in pointer-events-auto flex items-start gap-3 rounded-[20px] border border-white/80 bg-white/95 p-3.5 shadow-[0_16px_40px_-10px_rgba(24,18,43,0.18)] backdrop-blur-xl"
+            className="tf-animate-in tf-shadow-popover pointer-events-auto flex items-start gap-3 rounded-[20px] border border-white/80 bg-white/95 p-3.5 backdrop-blur-xl"
           >
             <div
               className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${

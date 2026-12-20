@@ -7,18 +7,36 @@ interface ValidationSchemas {
   query?: ZodTypeAny;
 }
 
+export interface ValidatedRequestData {
+  params?: unknown;
+  query?: unknown;
+  body?: unknown;
+}
+
 export function validateRequest(schemas: ValidationSchemas) {
-  return (req: Request, _res: Response, next: NextFunction): void => {
+  return (req: Request, res: Response, next: NextFunction): void => {
     try {
+      const validated: ValidatedRequestData = {};
+
       if (schemas.params) {
-        req.params = schemas.params.parse(req.params);
+        const parsedParams = schemas.params.parse(req.params);
+        validated.params = parsedParams;
+        req.params = parsedParams;
       }
+
       if (schemas.query) {
-        req.query = schemas.query.parse(req.query);
+        const parsedQuery = schemas.query.parse(req.query);
+        validated.query = parsedQuery;
+        req.query = parsedQuery;
       }
+
       if (schemas.body) {
-        req.body = schemas.body.parse(req.body);
+        const parsedBody = schemas.body.parse(req.body);
+        validated.body = parsedBody;
+        req.body = parsedBody;
       }
+
+      res.locals.validated = validated;
       next();
     } catch (error) {
       next(error);

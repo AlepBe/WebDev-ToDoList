@@ -43,8 +43,8 @@ export function TaskFilters({
     <div
       role="region"
       aria-label="Filter and sort controls"
-      className={`flex flex-wrap items-center justify-between gap-2.5 rounded-[20px] border border-white/80 px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(31,20,56,0.06)] transition-opacity ${
-        isExpanded ? 'tf-glass-card tf-animate-in' : 'tf-glass-card'
+      className={`tf-glass-card tf-shadow-strip flex flex-wrap items-center justify-between gap-2.5 rounded-[20px] border border-white/80 px-4 py-2.5 transition-opacity ${
+        isExpanded ? 'tf-animate-in' : ''
       }`}
     >
       {/* Status Filter Pills */}

@@ -192,8 +192,8 @@ export function Header({
                 aria-pressed={active}
                 className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:ring-offset-2 focus-visible:outline-hidden ${
                   active
-                    ? 'bg-tf-coral text-white shadow-[0_8px_20px_-6px_rgba(246,123,86,0.6)]'
-                    : 'bg-white/90 text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.08)] hover:bg-white'
+                    ? 'bg-tf-coral text-white tf-shadow-coral'
+                    : 'bg-white/90 text-black tf-shadow-pill hover:bg-white'
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function Header({
             className={`relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden ${
               showFilterBar || hasActiveFilters
                 ? 'bg-tf-black text-white shadow-sm'
-                : 'bg-white/90 text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.1)] hover:bg-white'
+                : 'bg-white/90 text-black tf-shadow-pill hover:bg-white'
             }`}
           >
             <Settings className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -264,7 +264,7 @@ export function Header({
               aria-expanded={isMoreMenuOpen}
               aria-haspopup="menu"
               title="More options"
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/90 text-black shadow-[0_4px_14px_-6px_rgba(24,18,43,0.1)] transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
+              className="tf-shadow-pill flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/90 text-black transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
             >
               <MoreVertical className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
@@ -272,7 +272,7 @@ export function Header({
             {isMoreMenuOpen ? (
               <div
                 role="menu"
-                className="tf-animate-in absolute right-0 z-30 mt-2 w-52 rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-[0_18px_40px_-12px_rgba(24,18,43,0.18)] backdrop-blur-xl"
+                className="tf-animate-in tf-shadow-popover absolute right-0 z-30 mt-2 w-52 rounded-2xl border border-white/80 bg-white/95 p-1.5 backdrop-blur-xl"
               >
                 <button
                   type="button"

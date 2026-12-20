@@ -98,7 +98,7 @@ export function TaskList({
     return (
       <div
         role="alert"
-        className="tf-glass-card rounded-[26px] border border-white/80 px-6 py-14 text-center shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]"
+        className="tf-glass-card tf-shadow-card rounded-[26px] border border-white/80 px-6 py-14 text-center"
       >
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tf-peach-light text-tf-coral">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
@@ -125,7 +125,7 @@ export function TaskList({
   // 3. Empty Task List State (Zero tasks in SQLite database)
   if (totalCount === 0) {
     return (
-      <div className="tf-glass-card rounded-[26px] border border-white/80 px-6 py-16 text-center shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]">
+      <div className="tf-glass-card tf-shadow-card rounded-[26px] border border-white/80 px-6 py-16 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tf-peach-light text-tf-coral">
           <ClipboardList className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -150,7 +150,7 @@ export function TaskList({
   // 4. No Search / Filter Results State
   if (tasks.length === 0) {
     return (
-      <div className="tf-glass-card rounded-[26px] border border-white/80 px-6 py-14 text-center shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]">
+      <div className="tf-glass-card tf-shadow-card rounded-[26px] border border-white/80 px-6 py-14 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tf-lavender-light text-tf-lavender-deep">
           <SearchX className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -210,7 +210,7 @@ export function TaskList({
           <section
             key={groupStatus}
             aria-label={`${groupLabel} tasks`}
-            className="tf-glass-card overflow-visible rounded-[24px] border border-white/80 shadow-[0_12px_34px_-14px_rgba(31,20,56,0.07)]"
+            className="tf-glass-card tf-shadow-card overflow-visible rounded-[24px] border border-white/80"
           >
             {/* Group Header Pill Bar */}
             <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
@@ -228,7 +228,7 @@ export function TaskList({
                   )}
                 </span>
 
-                <span className="inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+                <span className="tf-shadow-pill-sm inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-1.5">
                   <span className="text-[15px] font-semibold tracking-tight text-black">
                     {groupLabel}
                   </span>
@@ -243,7 +243,7 @@ export function TaskList({
                 onClick={() => onOpenAddWithStatus(groupStatus)}
                 aria-label={`Add task to ${groupLabel}`}
                 title={`Add task to ${groupLabel}`}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
+                className="tf-shadow-pill-sm flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-black transition-colors hover:bg-tf-peach-light hover:text-tf-coral focus-visible:ring-2 focus-visible:ring-tf-coral focus-visible:outline-hidden"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>

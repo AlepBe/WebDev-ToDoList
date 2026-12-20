@@ -50,7 +50,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`tf-animate-in relative w-full ${maxWidthClass} rounded-[26px] border border-white/80 bg-white/95 p-6 shadow-[0_24px_60px_-16px_rgba(24,18,43,0.22)] backdrop-blur-xl`}
+        className={`tf-animate-in tf-shadow-modal relative w-full ${maxWidthClass} rounded-[26px] border border-white/80 bg-white/95 p-6 backdrop-blur-xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-4">

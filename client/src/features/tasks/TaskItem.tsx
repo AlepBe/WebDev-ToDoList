@@ -197,7 +197,7 @@ export const TaskItem = memo(function TaskItem({
           {menuOpen ? (
             <div
               role="menu"
-              className="tf-animate-in absolute top-8 right-0 z-30 w-44 rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-[0_18px_40px_-12px_rgba(24,18,43,0.2)] backdrop-blur-xl"
+              className="tf-animate-in tf-shadow-popover absolute top-8 right-0 z-30 w-44 rounded-2xl border border-white/80 bg-white/95 p-1.5 backdrop-blur-xl"
             >
               <p className="px-2.5 py-1 text-[11px] font-medium text-neutral-400">
                 Move status

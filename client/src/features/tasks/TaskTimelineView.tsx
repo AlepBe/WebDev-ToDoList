@@ -69,7 +69,7 @@ export function TaskTimelineView({
       {buckets.map((bucket) => (
         <section
           key={bucket.id}
-          className="tf-glass-card rounded-[24px] border border-white/80 p-5 shadow-[0_12px_32px_-14px_rgba(31,20,56,0.08)]"
+          className="tf-glass-card tf-shadow-card rounded-[24px] border border-white/80 p-5"
         >
           <div className="mb-4 flex items-center gap-2.5">
             <span
@@ -93,7 +93,7 @@ export function TaskTimelineView({
                 <article
                   key={task.id}
                   aria-label={task.title}
-                  className="relative flex flex-col gap-3 rounded-[18px] border border-white bg-white/90 p-4 shadow-[0_4px_16px_-8px_rgba(31,20,56,0.08)] sm:flex-row sm:items-center sm:justify-between"
+                  className="tf-shadow-pill relative flex flex-col gap-3 rounded-[18px] border border-white bg-white/90 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   {/* Timeline node dot */}
                   <span
