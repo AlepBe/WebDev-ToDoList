@@ -36,3 +36,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Local assignment submission evidence (kept locally, excluded from public GitHub repo)
+/ScreenshotPenggunaanAgents/
