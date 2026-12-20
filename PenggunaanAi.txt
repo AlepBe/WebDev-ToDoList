@@ -1,0 +1,20 @@
+================================================================
+DOKUMENTASI PENGGUNAAN AI – WEBSITE DEVELOPMENT SOAL 3 (TASKFLOW)
+================================================================
+
+1. CHATGPT (Brainstorming, Penyusunan Instruksi, dan Troubleshooting)
+   URL Percakapan Publik:
+   https://chatgpt.com/share/6b27411f-89f8-83ec-8e6e-079a4a5838f7
+
+2. GOOGLE ANTIGRAVITY (AI Coding Agent untuk Pengembangan End-to-End)
+   URL Percakapan Publik:
+   Tidak tersedia (Google Antigravity berjalan secara lokal di lingkungan
+   IDE/workspace pengembang dan tidak menyediakan fitur public share link).
+
+   Bukti Autentik Penggunaan Google Antigravity Disediakan Melalui:
+   - Rekapitulasi lengkap tahapan, kode, debugging, testing, dan commit Git:
+     SOAL 3/LaporanPenggunaanAgents.md
+   - Tangkapan layar fullscreen proses percakapan Agent dari awal hingga akhir:
+     SOAL 3/ScreenshotPenggunaanAgents/
+   - Riwayat commit terverifikasi pada repositori publik GitHub:
+     https://github.com/AlepBe/WebDev-ToDoList
