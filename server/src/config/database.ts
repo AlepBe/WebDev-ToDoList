@@ -2,6 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import Database from 'better-sqlite3';
+import { seedDemoTasksIfEmpty } from './demoSeed';
 import { getEnvConfig } from './env';
 
 let dbInstance: Database.Database | null = null;
@@ -88,6 +89,13 @@ export function initializeDatabase(customPath?: string): Database.Database {
   db.pragma('foreign_keys = ON');
 
   applySchema(db);
+  if (
+    process.env.VERCEL === '1' &&
+    resolvedPath !== ':memory:' &&
+    process.env.SEED_DEMO_TASKS !== 'false'
+  ) {
+    seedDemoTasksIfEmpty(db);
+  }
   dbInstance = db;
   return db;
 }

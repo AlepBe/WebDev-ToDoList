@@ -432,5 +432,53 @@ describe('TaskFlow REST API', () => {
         }
       }
     });
+
+    it('auto-seeds initial demo tasks once on Vercel empty disk DB without re-seeding after deletion', async () => {
+      const prevVercel = process.env.VERCEL;
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'taskflow-vercel-'));
+      const dbFile = path.join(tempDir, 'vercel-demo.sqlite');
+
+      try {
+        process.env.VERCEL = '1';
+        initializeDatabase(dbFile);
+
+        const seededRes = await request(app).get('/api/tasks');
+        expect(seededRes.status).toBe(200);
+        expect(seededRes.body.data).toHaveLength(7);
+        expect(seededRes.body.meta).toEqual({
+          total: 7,
+          active: 5,
+          completed: 2,
+        });
+
+        const statuses = new Set(
+          seededRes.body.data.map((task: { status: string }) => task.status)
+        );
+        expect(statuses).toEqual(
+          new Set(['todo', 'in_progress', 'on_review', 'completed'])
+        );
+
+        // Delete every seeded task and ensure re-initializing the same DB does not resurrect them
+        for (const task of seededRes.body.data as Array<{ id: number }>) {
+          const delRes = await request(app).delete(`/api/tasks/${task.id}`);
+          expect(delRes.status).toBe(200);
+        }
+
+        closeDatabase();
+        initializeDatabase(dbFile);
+
+        const afterDeleteRes = await request(app).get('/api/tasks');
+        expect(afterDeleteRes.status).toBe(200);
+        expect(afterDeleteRes.body.data).toHaveLength(0);
+      } finally {
+        if (prevVercel === undefined) {
+          delete process.env.VERCEL;
+        } else {
+          process.env.VERCEL = prevVercel;
+        }
+        closeDatabase();
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    });
   });
 });

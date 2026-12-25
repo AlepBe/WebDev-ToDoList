@@ -232,7 +232,8 @@ Inisialisasi basis data berjalan **otomatis** saat backend dijalankan (`server/s
 1. Membuat folder `server/data/` secara otomatis bila belum tersedia.
 2. Membuka berkas SQLite (`./data/taskflow.sqlite`) dengan **WAL mode** (`PRAGMA journal_mode = WAL`) dan `PRAGMA foreign_keys = ON`.
 3. Membuat tabel `tasks` dengan kolom `id`, `title`, `description`, `category`, `priority`, `status`, `due_date`, `completed`, `created_at`, `updated_at`, dilengkapi migrasi idempoten (`ALTER TABLE`) untuk basis data versi sebelumnya serta indeks pencarian.
-4. Data tersimpan secara persisten dan tetap tersedia setelah browser di-*refresh* atau peladen dijalankan ulang.
+4. Data tersimpan secara persisten di disk lokal (`server/data/taskflow.sqlite`) dan tetap tersedia setelah browser di-*refresh* atau peladen dijalankan ulang.
+5. **Catatan Deployment Vercel (*Serverless*)**: Saat berjalan di Vercel (`VERCEL=1`), SQLite diarahkan otomatis ke `/tmp/taskflow.sqlite` dan diisi otomatis (*auto-seed*) dengan 7 data tugas contoh (`To Do`, `In Progress`, `On Review`, `Completed`) pada inisialisasi pertama agar demo langsung terisi. Karena direktori `/tmp` pada fungsi *serverless* bersifat sementara (*ephemeral*), perubahan di live demo Vercel dapat ter-reset saat *cold start* atau *redeploy*, sedangkan persistensi penuh berlaku saat dijalankan lokal.
 
 ---
 
