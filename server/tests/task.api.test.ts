@@ -4,7 +4,11 @@ import path from 'path';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import app from '../src/app';
-import { closeDatabase, initializeDatabase } from '../src/config/database';
+import {
+  closeDatabase,
+  initializeDatabase,
+  resolveDbPath,
+} from '../src/config/database';
 
 describe('TaskFlow REST API', () => {
   beforeEach(() => {
@@ -398,6 +402,35 @@ describe('TaskFlow REST API', () => {
       const unknownRoute = await request(app).get('/api/does-not-exist');
       expect(unknownRoute.status).toBe(404);
       expect(unknownRoute.body.error.code).toBe('ROUTE_NOT_FOUND');
+    });
+
+    it('allows same-origin Vercel host CORS requests and blocks untrusted origins', async () => {
+      const sameOriginRes = await request(app)
+        .get('/api/health')
+        .set('Host', 'webdev-todolist.vercel.app')
+        .set('Origin', 'https://webdev-todolist.vercel.app');
+      expect(sameOriginRes.status).toBe(200);
+
+      const blockedRes = await request(app)
+        .get('/api/health')
+        .set('Host', 'webdev-todolist.vercel.app')
+        .set('Origin', 'https://untrusted.example.com');
+      expect(blockedRes.status).toBe(400);
+    });
+
+    it('resolves relative SQLite path into os.tmpdir() when running on Vercel', () => {
+      const prevVercel = process.env.VERCEL;
+      try {
+        process.env.VERCEL = '1';
+        const resolved = resolveDbPath('./data/taskflow.sqlite');
+        expect(resolved).toBe(path.join(os.tmpdir(), 'taskflow.sqlite'));
+      } finally {
+        if (prevVercel === undefined) {
+          delete process.env.VERCEL;
+        } else {
+          process.env.VERCEL = prevVercel;
+        }
+      }
     });
   });
 });

@@ -1,13 +1,18 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import Database from 'better-sqlite3';
 import { getEnvConfig } from './env';
 
 let dbInstance: Database.Database | null = null;
 
-function resolveDbPath(rawPath: string): string {
+export function resolveDbPath(rawPath: string): string {
   if (rawPath === ':memory:') {
     return ':memory:';
+  }
+  if (process.env.VERCEL === '1' && !path.isAbsolute(rawPath)) {
+    const fileName = path.basename(rawPath) || 'taskflow.sqlite';
+    return path.join(os.tmpdir(), fileName);
   }
   if (path.isAbsolute(rawPath)) {
     return rawPath;
@@ -38,11 +43,15 @@ function applySchema(db: Database.Database): void {
   const colNames = new Set(columns.map((c) => c.name));
 
   if (!colNames.has('category')) {
-    db.exec(`ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'General'`);
+    db.exec(
+      `ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'General'`
+    );
   }
 
   if (!colNames.has('status')) {
-    db.exec(`ALTER TABLE tasks ADD COLUMN status TEXT NOT NULL DEFAULT 'todo'`);
+    db.exec(
+      `ALTER TABLE tasks ADD COLUMN status TEXT NOT NULL DEFAULT 'todo'`
+    );
     db.exec(`UPDATE tasks SET status = 'completed' WHERE completed = 1`);
   }
 

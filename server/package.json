@@ -4,6 +4,9 @@
   "private": true,
   "description": "TaskFlow REST API Backend (Node.js + Express + TypeScript + SQLite + Zod)",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
