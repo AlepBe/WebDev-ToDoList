@@ -1,5 +1,9 @@
 # TaskFlow – Smart Task Management
 
+> **Live Demo (Vercel):** [https://webdev-todolist.vercel.app](https://webdev-todolist.vercel.app)  
+> **Health Check API:** [https://webdev-todolist.vercel.app/api/health](https://webdev-todolist.vercel.app/api/health)  
+> **Repositori GitHub:** [https://github.com/AlepBe/WebDev-ToDoList](https://github.com/AlepBe/WebDev-ToDoList)
+
 **TaskFlow** adalah aplikasi web manajemen tugas (*Task Management Web Application*) modern berstandar produksi untuk pemenuhan **Website Development Assignment – Studi Kasus II (Soal 3: To Do List Application)**. Aplikasi ini menghadirkan antarmuka **SaaS Dashboard bergaya *peach-to-lavender glassmorphic*** dengan operasi **CRUD penuh**, penyimpanan persisten berbasis **SQLite (`better-sqlite3`)**, validasi **Zod** terintegrasi di level *middleware*, tiga mode tampilan (**Board**, **List**, **Timeline**), empat kelompok alur kerja tugas (**To Do**, **In Progress**, **On Review**, **Completed**), serta pengujian otomatis untuk *frontend* dan *backend*.
 
 ---
@@ -150,9 +154,12 @@ SOAL 3/
 │   └── package.json
 │
 ├── screenshots/                 # Tangkapan layar aplikasi (desktop, board, modal, mobile)
-├── ScreenshotPenggunaanAgents/  # Bukti tangkapan layar proses pengerjaan Agent
+├── ScreenshotPenggunaanAgents/  # Bukti tangkapan layar proses pengerjaan Agent (lokal)
+├── deployment.txt               # Tautan deployment publik Vercel
 ├── github.txt                   # Tautan repositori publik GitHub
 ├── PenggunaanAi.txt             # Tautan percakapan AI selama pengembangan
+├── LaporanPenggunaanAgents.md   # Rekapitulasi penggunaan AI Agent
+├── vercel.json                  # Konfigurasi Vercel Services (client Vite + server Express)
 ├── .env.example                 # Template konfigurasi environment non-sensitif
 ├── .gitignore
 ├── README.md
@@ -411,3 +418,4 @@ Format respons standar:
 - **Nama**: Alif Salsabil Salam
 - **GitHub**: [@AlepBe](https://github.com/AlepBe)
 - **Repositori**: [https://github.com/AlepBe/WebDev-ToDoList](https://github.com/AlepBe/WebDev-ToDoList)
+- **Live Demo (Vercel)**: [https://webdev-todolist.vercel.app](https://webdev-todolist.vercel.app)

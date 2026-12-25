@@ -5,6 +5,7 @@ Dokumen ini merupakan rekapitulasi faktual penggunaan **Google Antigravity** (AI
 - **Pengembang**: Alif Salsabil Salam (`@AlepBe`)
 - **Workspace Utama**: `Task_WebDev/SOAL 3`
 - **Repositori Publik GitHub**: https://github.com/AlepBe/WebDev-ToDoList
+- **Live Deployment (Vercel)**: https://webdev-todolist.vercel.app
 - **AI Agent yang Digunakan**: Google Antigravity (eksekusi pengembangan *end-to-end* di lingkungan IDE/terminal lokal)
 - **AI Pendukung (*Brainstorming* & Penyusunan Instruksi)**: ChatGPT (`https://chatgpt.com/share/6b27411f-89f8-83ec-8e6e-079a4a5838f7`)
 - **Periode Pengerjaan Terverifikasi (berdasarkan Git Log)**: 19 Desember 2026 – 20 Desember 2026
@@ -112,11 +113,11 @@ Pengembangan antarmuka melalui beberapa iterasi terverifikasi sesuai masukan pen
 - **Keamanan Git**: Pemeriksaan *staging* memastikan `.env`, `node_modules/`, `dist/`, dan `server/data/*.sqlite` tidak terunggah ke GitHub.
 
 ### I. Final Verification
-- **Fitur Selesai & Terverifikasi**: Seluruh operasi CRUD persisten SQLite, 4 grup status kolapsibel, tampilan `Board`/`List`/`Timeline`, pencarian/filter/sort, 9 *UI states*, responsif desktop & mobile, 31/31 tes otomatis lulus, `lint`/`typecheck`/`build` bersih, `README.md` mutakhir, `github.txt`, `PenggunaanAi.txt` (berisi tautan ChatGPT asli + penjelasan Antigravity), serta push GitHub dari `SOAL 3`.
+- **Fitur Selesai & Terverifikasi**: Seluruh operasi CRUD persisten SQLite, 4 grup status kolapsibel, tampilan `Board`/`List`/`Timeline`, pencarian/filter/sort, 9 *UI states*, responsif desktop & mobile, 33/33 tes otomatis lulus, `lint`/`typecheck`/`build` bersih, `README.md` mutakhir, `github.txt`, `deployment.txt` (`https://webdev-todolist.vercel.app` terverifikasi HTTP 200 untuk frontend & `/api/health`), `PenggunaanAi.txt`, serta push GitHub dari `SOAL 3`.
 - **Keterbatasan yang Masih Ada (Faktual)**:
   - Pemindahan kartu antar kolom pada `Board` menggunakan *dropdown* status & menu `•••` (belum memakai *drag-and-drop*).
   - Menu sidebar *Messages* bersifat navigasi visual (menampilkan *toast* ringkasan aktivitas).
-  - Belum dilakukan *cloud deployment* publik (sehingga `deployment.txt` tidak dibuat).
+  - Pada deployment Vercel Serverless, SQLite menggunakan `/tmp/taskflow.sqlite` (persisten selama *instance warm*, dapat ter-reset saat *cold start*/*redeploy*), sedangkan pada lingkungan lokal tersimpan permanen di `server/data/taskflow.sqlite`.
 - **Status Persyaratan Tugas**:
   - **Sudah Terpenuhi**: Source code full-stack, SQLite persisten, REST API tervalidasi Zod, UI responsif sesuai referensi, 31 tes otomatis, `README.md`, `screenshots/` (7 tangkapan layar aplikasi), `github.txt`, `PenggunaanAi.txt`, `LaporanPenggunaanAgents.md`, `ScreenshotPenggunaanAgents/` (4 tangkapan layar asli percakapan Antigravity yang diunggah pengembang), dan repositori publik GitHub.
   - **Masih Memerlukan Aksi Manual Pengembang (Opsional / Finalisasi)**: Penambahan tangkapan layar tambahan di `SOAL 3/ScreenshotPenggunaanAgents/` bila diperlukan (misalnya tahap audit `SOAL 3` & *push* GitHub), sinkronisasi *commit/push* dokumentasi terbaru ke GitHub, serta pembuatan arsip `.ZIP` final saat Anda siap.
